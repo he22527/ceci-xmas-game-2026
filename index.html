@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>聖誕的終極寶藏｜世曦工程隊 30 秒挑戰</title>
+<meta name="theme-color" content="#0b1a33">
+<meta property="og:title" content="聖誕的終極寶藏｜世曦工程隊 30 秒挑戰">
+<meta property="og:description" content="台灣世曦飛揚社 2026 聖誕報佳音：玩 30 秒，領一張經文祝福卡！">
+<style>
+:root{--bg:#0b1a33;--panel:#12284a;--red:#d62828;--green:#2a9d4b;--gold:#f4c430;--ink:#fff8e7;--blue:#1d4e89}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--ink);overflow:hidden;
+  font-family:"Cubic 11","Microsoft JhengHei","PingFang TC","Noto Sans TC","Heiti TC",sans-serif;
+  -webkit-user-select:none;user-select:none;touch-action:manipulation}
+#app{position:relative;height:100%;height:100dvh;max-width:480px;margin:0 auto;overflow:hidden}
+#cv{position:absolute;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;
+  padding:18px 16px 24px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.screen.on{display:flex}
+.dim{background:rgba(8,20,40,.72)}
+h1{font-size:28px;color:var(--gold);text-align:center;letter-spacing:2px;
+  text-shadow:3px 3px 0 #8a1414,-1px -1px 0 #000;margin-top:6px}
+.sub{font-size:15px;text-align:center;opacity:.95;margin:6px 0 12px;text-shadow:2px 2px 0 #000}
+.box{width:100%;background:var(--panel);border:4px solid var(--ink);
+  box-shadow:0 0 0 4px #000,6px 6px 0 4px rgba(0,0,0,.5);padding:14px;margin:10px 0 14px}
+.box h2{font-size:20px;color:var(--gold);margin-bottom:8px;text-shadow:2px 2px 0 #000}
+.box p{font-size:16px;line-height:1.6;white-space:pre-line}
+.roulette{font-size:26px;text-align:center;color:#fff;padding:12px 0;min-height:60px;
+  border:3px dashed var(--gold);margin-bottom:10px;text-shadow:2px 2px 0 var(--red)}
+button.px{font:inherit;font-size:19px;font-weight:bold;color:#fff;background:var(--red);border:none;
+  padding:13px 16px;width:100%;margin:7px 0;cursor:pointer;letter-spacing:1px;
+  box-shadow:inset -4px -4px 0 #8a1414,inset 4px 4px 0 #ff6b6b,0 0 0 4px #000}
+button.px:active{transform:translateY(2px)}
+button.px.green{background:var(--green);box-shadow:inset -4px -4px 0 #165c2b,inset 4px 4px 0 #6fdc8c,0 0 0 4px #000}
+button.px.gold{background:var(--gold);color:#3a2a00;box-shadow:inset -4px -4px 0 #b8860b,inset 4px 4px 0 #fff3a0,0 0 0 4px #000}
+button.px.blue{background:#2b6cb0;box-shadow:inset -4px -4px 0 #173f6b,inset 4px 4px 0 #7fb6ee,0 0 0 4px #000}
+button.px.line{background:#06c755;box-shadow:inset -4px -4px 0 #03823a,inset 4px 4px 0 #6ff0a5,0 0 0 4px #000}
+button.px:disabled{opacity:.5}
+.note{font-size:13px;opacity:.8;text-align:center;margin-top:8px;line-height:1.5}
+#hud{position:absolute;left:0;right:0;top:0;display:none;justify-content:space-between;align-items:center;
+  padding:10px 14px;font-size:18px;font-weight:bold;pointer-events:none;text-shadow:2px 2px 0 #000;z-index:5}
+#hud.on{display:flex}
+#hud .t{color:var(--gold)}
+#count{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
+  pointer-events:none;z-index:6;text-align:center;padding:20px}
+#count.on{display:flex}
+#count .n{font-size:96px;color:var(--gold);text-shadow:6px 6px 0 #8a1414}
+#count .h{font-size:17px;line-height:1.6;background:rgba(8,20,40,.85);border:3px solid var(--ink);padding:10px 12px;white-space:pre-line;margin-top:10px}
+.score{font-size:22px;text-align:center;margin:4px 0}
+.stars{font-size:30px;color:var(--gold);text-align:center;letter-spacing:4px;text-shadow:2px 2px 0 #000}
+.verse{font-size:21px;line-height:1.75;color:#fff}
+.ref{text-align:right;color:var(--gold);font-size:16px;margin-top:6px}
+textarea{width:100%;font:inherit;font-size:17px;padding:10px;border:3px solid #000;background:#fff8e7;color:#222;resize:none;height:84px;-webkit-user-select:text;user-select:text}
+.saved{color:#6fdc8c;font-size:14px;min-height:18px;margin-top:4px}
+#staff .big{font-size:110px;line-height:1;color:#6fdc8c;text-shadow:6px 6px 0 #000;margin-top:14px}
+#staff .serial{font-size:40px;color:var(--gold);letter-spacing:6px;margin:6px 0}
+#imgview img{width:100%;border:4px solid #000;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="cv"></canvas>
+  <div id="hud"><span id="hName">🎮</span><span class="t">⏱ <span id="hTime">30</span></span><span>★ <span id="hScore">0</span></span></div>
+  <div id="count"><div class="n" id="cNum">3</div><div class="h" id="cHow"></div></div>
+
+  <!-- 開場 -->
+  <section class="screen dim on" id="title">
+    <h1>★ 聖誕的終極寶藏 ★</h1>
+    <div class="sub">台灣世曦飛揚社 2026 聖誕報佳音<br>世曦工程隊・30 秒挑戰</div>
+    <div class="box">
+      <h2>今天抽到的工程任務是…</h2>
+      <div class="roulette" id="roulette">🎁 抽籤中…</div>
+      <p id="howto"></p>
+    </div>
+    <button class="px green" id="btnStart" disabled>開始挑戰！</button>
+    <div class="note">每支手機限玩 1 次・玩完可得「經文祝福卡」<br>出示完成畫面，可向工作人員領拐杖糖 🍬</div>
+  </section>
+
+  <!-- 結果與經文卡 -->
+  <section class="screen dim" id="result">
+    <h1 id="rTitle">任務完成！</h1>
+    <div class="score" id="rScore"></div>
+    <div class="stars" id="rStars"></div>
+    <div class="box">
+      <h2>✝ 給你的祝福經文</h2>
+      <div class="verse" id="rVerse"></div>
+      <div class="ref" id="rRef"></div>
+    </div>
+    <div class="box">
+      <h2>✍ 寫下你的新年祝福或願望</h2>
+      <textarea id="msg" maxlength="60" placeholder="例如：願家人平安健康、新的一年工程順利！"></textarea>
+      <div class="saved" id="savedTip"></div>
+      <button class="px blue" id="btnSave">💾 存在我的手機</button>
+    </div>
+    <button class="px gold" id="btnStaff">🍬 給工作人員看，領拐杖糖</button>
+    <button class="px" id="btnCard">🖼 產生祝福卡圖片（存圖／分享）</button>
+    <button class="px line" id="btnLine">💬 分享到 LINE</button>
+    <div class="note">祝福與願望只存在你的手機，不會上傳。<br>經文：和合本</div>
+  </section>
+
+  <!-- 工作人員確認 -->
+  <section class="screen dim" id="staff">
+    <h1>完成挑戰 ✓</h1>
+    <div class="big">✓</div>
+    <div class="sub">完成編號</div>
+    <div class="serial" id="sSerial"></div>
+    <div class="sub" id="sInfo"></div>
+    <button class="px green" id="btnClaim">工作人員按此：確認已發拐杖糖</button>
+    <div class="box" id="claimedBox" style="display:none;text-align:center"><p id="claimedTxt"></p></div>
+    <button class="px blue" id="btnBack1">← 回到祝福卡</button>
+  </section>
+
+  <!-- 祝福卡圖片 -->
+  <section class="screen dim" id="imgview">
+    <div class="sub">長按圖片即可「儲存」或「分享」</div>
+    <img id="cardImg" alt="聖誕祝福卡">
+    <a id="dlLink" download="世曦聖誕祝福卡.png" style="width:100%"><button class="px green">⬇ 下載圖片</button></a>
+    <button class="px blue" id="btnBack2">← 回到祝福卡</button>
+  </section>
+</div>
+
+<script>
+'use strict';
+/* ================= 基本設定 ================= */
+const KEY = 'ceci_xmas_2026_game';
+const GAME_SECONDS = 30;
+const W = 180, H = 320; // 遊戲邏輯座標；畫布可往上加高（OFF）
+let CH = 320, OFF = 0;
+const $ = id => document.getElementById(id);
+const app = $('app'), cv = $('cv'), ctx = cv.getContext('2d');
+cv.width = W; cv.height = CH;
+
+// 測試用：網址加 ?reset=ceci 可清除本機紀錄
+const MEM = {};
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return MEM[k] ?? null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch { MEM[k] = v; } },
+  del(k) { try { localStorage.removeItem(k); } catch { delete MEM[k]; } }
+};
+if (/[?&]reset=ceci/.test(location.search)) {
+  store.del(KEY);
+  history.replaceState(null, '', location.pathname);
+}
+
+/* ================= 經文（和合本） ================= */
+const THEME_VERSES = [
+  ['神就是愛；住在愛裡面的，就是住在神裡面，神也住在他裡面。', '約翰一書 4:16'],
+  ['因為你的財寶在哪裡，你的心也在那裡。', '馬太福音 6:21'],
+  ['不要懼怕！我報給你們大喜的信息，是關乎萬民的；因今天在大衛的城裡，為你們生了救主，就是主基督。', '路加福音 2:10-11'],
+  ['我們有這寶貝放在瓦器裡，要顯明這莫大的能力是出於神，不是出於我們。', '哥林多後書 4:7'],
+];
+const GAME_VERSES = {
+  bridge: [
+    ['我就是道路、真理、生命；若不藉著我，沒有人能到父那裡去。', '約翰福音 14:6'],
+    ['在曠野預備耶和華的路，在沙漠地修平我們神的道。', '以賽亞書 40:3'],
+    ['因為只有一位神，在神和人中間只有一位中保，乃是降世為人的基督耶穌。', '提摩太前書 2:5'],
+  ],
+  catch: [
+    ['各樣美善的恩賜和各樣全備的賞賜都是從上頭來的，從眾光之父那裡降下來的。', '雅各書 1:17'],
+    ['神愛世人，甚至將他的獨生子賜給他們，叫一切信他的，不至滅亡，反得永生。', '約翰福音 3:16'],
+    ['感謝神，因他有說不盡的恩賜！', '哥林多後書 9:15'],
+  ],
+  light: [
+    ['我是世界的光。跟從我的，就不在黑暗裡走，必要得著生命的光。', '約翰福音 8:12'],
+    ['你們是世上的光。城造在山上是不能隱藏的。', '馬太福音 5:14'],
+    ['在黑暗中行走的百姓看見了大光；住在死蔭之地的人有光照耀他們。', '以賽亞書 9:2'],
+  ],
+  stack: [
+    ['若不是耶和華建造房屋，建造的人就枉然勞力。', '詩篇 127:1'],
+    ['因為那已經立好的根基就是耶穌基督，此外沒有人能立別的根基。', '哥林多前書 3:11'],
+    ['凡聽見我這話就去行的，好比一個聰明人，把房子蓋在磐石上。', '馬太福音 7:24'],
+  ],
+};
+
+/* ================= 像素繪圖工具 ================= */
+const C = {
+  red:'#d62828', redD:'#8a1414', redL:'#ff6b6b', green:'#2a9d4b', greenD:'#165c2b', greenL:'#6fdc8c',
+  gold:'#f4c430', goldD:'#b8860b', goldL:'#fff3a0', white:'#fff8e7', gray:'#9aa5b1', grayD:'#5c6773', grayL:'#d5dde5',
+  blue:'#1d4e89', blueL:'#4a90d9', brown:'#8b5a2b', snow:'#e8f0ff'
+};
+const BR = {
+  red:[C.red,C.redD,C.redL], green:[C.green,C.greenD,C.greenL], gold:[C.gold,C.goldD,C.goldL],
+  gray:[C.gray,C.grayD,C.grayL], blue:[C.blue,'#0f2c50',C.blueL], white:[C.white,'#b9b3a3','#ffffff'],
+  brown:[C.brown,'#5a3a1a','#b07a45'], coal:['#3a3a3a','#1a1a1a','#666666']
+};
+function R(x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
+// 積木磚（頂部有凸點）
+function brick(x, y, w, h, k, studs = true) {
+  const [m, d, l] = BR[k]; x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
+  if (w <= 0) return;
+  R(x, y, w, h, m); R(x, y + h - 1, w, 1, d); R(x + w - 1, y, 1, h, d); R(x, y, w, 1, l); R(x, y, 1, h, l);
+  if (studs) for (let sx = x + 2; sx + 4 <= x + w - 1; sx += 7) { R(sx, y - 2, 4, 2, m); R(sx, y - 2, 4, 1, l); }
+}
+function starShape(cx, cy, s = 1) {
+  R(cx - 1 * s, cy - 6 * s, 2 * s, 12 * s, C.gold); R(cx - 6 * s, cy - 1 * s, 12 * s, 2 * s, C.gold);
+  R(cx - 2 * s, cy - 2 * s, 4 * s, 4 * s, C.goldL);
+}
+const SKY_STARS = Array.from({ length: 40 }, () => [Math.random() * W, Math.random() * 190, Math.random() * 6]);
+const SKYLINE = (() => { const a = []; let x = -4; while (x < W) { const w = 10 + Math.random() * 18; a.push([x, w, 20 + Math.random() * 50]); x += w + 1; } return a; })();
+let T = 0; // 全域時間
+function drawSky(withStar = true) {
+  const bands = ['#06101f', '#0b1a33', '#0f2342', '#14305a'];
+  for (let i = 0; i < 4; i++) R(0, i * 60, W, 60, bands[i]);
+  R(0, 240, W, 80, '#14305a');
+  for (const [x, y, p] of SKY_STARS) if (Math.sin(T * 3 + p) > -0.6) R(x, y, 1, 1, '#cfe3ff');
+  if (withStar) { starShape(150, 28, 1); if (Math.sin(T * 4) > 0) { R(149, 16, 2, 2, C.goldL); R(149, 38, 2, 2, C.goldL); } }
+}
+function drawSkyline(base = 250, col = '#0a1730') {
+  for (const [x, w, h] of SKYLINE) {
+    R(x, base - h, w, h, col);
+    for (let wy = base - h + 4; wy < base - 4; wy += 6) for (let wx = x + 2; wx < x + w - 3; wx += 5)
+      if (((wx * 7 + wy * 13) | 0) % 5 === 0) R(wx, wy, 2, 2, '#3b5a8a');
+  }
+}
+/* 雪花 */
+const SNOW = Array.from({ length: 70 }, () => ({ x: Math.random() * W, y: Math.random() * H, v: 8 + Math.random() * 18, s: Math.random() < 0.25 ? 2 : 1 }));
+function updSnow(dt) { for (const f of SNOW) { f.y += f.v * dt; f.x += Math.sin(T + f.v) * 4 * dt; if (f.y > CH) { f.y = -2; f.x = Math.random() * W; } } }
+function drawSnow() { for (const f of SNOW) R(f.x, f.y, f.s, f.s, '#ffffff'); }
+/* 跳字 */
+let pops = [];
+function pop(x, y, txt, col = C.goldL) { pops.push({ x, y, txt, col, t: 0 }); }
+function drawPops(dt) {
+  ctx.font = 'bold 9px monospace'; ctx.textAlign = 'center';
+  pops = pops.filter(p => (p.t += dt) < 0.8);
+  for (const p of pops) { ctx.fillStyle = '#000'; ctx.fillText(p.txt, p.x + 1, p.y - p.t * 20 + 1); ctx.fillStyle = p.col; ctx.fillText(p.txt, p.x, p.y - p.t * 20); }
+}
+/* 音效（簡單方波） */
+let AC = null;
+function beep(freq, dur = 0.08, when = 0, vol = 0.06, type = 'square') {
+  if (!AC) return; const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.value = freq; g.gain.value = vol; o.connect(g); g.connect(AC.destination);
+  const t0 = AC.currentTime + when; o.start(t0); g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur); o.stop(t0 + dur + 0.02);
+}
+function sfx(k) {
+  if (k === 'good') { beep(784, .07); beep(1047, .09, .07); }
+  else if (k === 'great') { beep(784, .06); beep(988, .06, .06); beep(1319, .12, .12); }
+  else if (k === 'bad') { beep(196, .18, 0, .07, 'sawtooth'); }
+  else if (k === 'tick') { beep(660, .04, 0, .04); }
+  else if (k === 'go') { beep(1047, .2); }
+  else if (k === 'jingle') { // Jingle Bells（公共領域旋律）
+    const E = 659, G = 784, Cc = 523, D = 587, n = [[E, 0], [E, .18], [E, .36], [E, .72], [E, .9], [E, 1.08], [E, 1.44], [G, 1.62], [Cc, 1.8], [D, 1.98], [E, 2.16]];
+    n.forEach(([f, t]) => beep(f, .16, t, .05));
+  }
+}
+
+/* ================= 遊戲 1：搭橋送福音 ================= */
+const Bridge = {
+  id: 'bridge', name: '搭橋送福音', icon: '🌉', target: 10,
+  howto: '按住畫面，鋼樑會往上長高；\n放開，鋼樑就倒下來搭橋。\n剛好搭上下一座橋墩，聖誕列車就能前進！\n搭到橋墩正中央的金點，加倍得分！',
+  init() {
+    this.gy = 220; this.piers = [{ x: 8, w: 26 }]; this.addPier(); this.bridges = [];
+    this.beam = 0; this.ang = 0; this.state = 'idle'; this.cam = 0;
+    this.trainX = this.piers[0].x + this.piers[0].w - 15;
+  },
+  addPier() { const p = this.piers[this.piers.length - 1]; this.piers.push({ x: p.x + p.w + 20 + Math.random() * 62, w: 10 + Math.random() * 18 }); },
+  down() { if (this.state === 'idle') { this.state = 'grow'; this.beam = 2; } },
+  up() { if (this.state === 'grow') { this.state = 'rot'; this.ang = 0; } },
+  update(dt) {
+    const c = this.piers[0], n = this.piers[1];
+    if (this.state === 'grow') {
+      this.beam = Math.min(this.beam + 85 * dt, 175);
+      if ((this.beam | 0) % 12 === 0) sfx('tick');
+    } else if (this.state === 'rot') {
+      this.ang += dt * Math.PI / 2 / 0.22;
+      if (this.ang >= Math.PI / 2) {
+        this.ang = Math.PI / 2; const end = c.x + c.w + this.beam;
+        if (end >= n.x && end <= n.x + n.w) {
+          const perfect = Math.abs(end - (n.x + n.w / 2)) < 3;
+          addScore(perfect ? 2 : 1, n.x + n.w / 2 - this.cam, this.gy - 20, perfect ? '完美 +2' : '+1');
+          sfx(perfect ? 'great' : 'good');
+          this.bridges.push({ x: c.x + c.w, len: n.x - (c.x + c.w) + 2 });
+          this.state = 'move'; this.target = n.x + n.w - 15;
+        } else { this.state = 'fall'; this.fallT = 0; sfx('bad'); pop(c.x + c.w - this.cam + 20, this.gy - 20, '再試一次', C.redL); }
+      }
+    } else if (this.state === 'move') {
+      this.trainX += 90 * dt;
+      if (this.trainX >= this.target) { this.trainX = this.target; this.state = 'scroll'; this.cs = this.cam; this.ce = n.x - 8; this.st = 0; }
+    } else if (this.state === 'scroll') {
+      this.st = Math.min(1, this.st + dt / 0.3); this.cam = this.cs + (this.ce - this.cs) * this.st;
+      if (this.st >= 1) { this.piers.shift(); this.addPier(); this.beam = 0; this.ang = 0; this.state = 'idle'; if (this.bridges.length > 4) this.bridges.shift(); }
+    } else if (this.state === 'fall') {
+      this.fallT += dt; this.ang = Math.PI / 2 + Math.min(this.fallT * 5, Math.PI / 2);
+      if (this.fallT > 0.45) { this.beam = 0; this.ang = 0; this.state = 'idle'; }
+    }
+  },
+  draw() {
+    drawSky(); drawSkyline(250);
+    // 河流
+    R(0, H - 44, W, 44, '#0e3a66');
+    for (let i = 0; i < 9; i++) R(((i * 23 + T * 12) % (W + 20)) - 10, H - 38 + (i % 3) * 11, 8, 1, C.blueL);
+    const gy = this.gy, cam = this.cam;
+    for (const b of this.bridges) { brick(b.x - cam, gy - 3, b.len, 3, 'gold', false); for (let k = 4; k < b.len; k += 8) R(b.x - cam + k, gy, 1, 4, C.goldD); }
+    for (const p of this.piers) {
+      const px = p.x - cam;
+      for (let y = gy + 6; y < H - 44; y += 7) brick(px + 2, y, p.w - 4, 7, 'gray', false);
+      brick(px, gy, p.w, 6, 'red', true);
+    }
+    const n = this.piers[1]; R(n.x + n.w / 2 - cam - 1, gy - 1, 3, 2, C.gold);
+    if (this.beam > 0 && this.state !== 'move' && this.state !== 'scroll') {
+      const c = this.piers[0];
+      ctx.save(); ctx.translate(c.x + c.w - cam, gy); ctx.rotate(this.ang);
+      ctx.fillStyle = C.gold; ctx.fillRect(-3, -this.beam, 3, this.beam);
+      ctx.fillStyle = C.goldD; ctx.fillRect(-1, -this.beam, 1, this.beam); ctx.restore();
+    }
+    drawTrain(this.trainX - cam, gy - 10);
+    if (this.state === 'idle' && score === 0) { ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = C.white; ctx.fillText('按住 → 放開', 90, 150); }
+  }
+};
+function drawTrain(x, y) {
+  R(x, y + 2, 15, 6, C.white); R(x, y + 5, 15, 1, C.red); R(x + 2, y + 3, 3, 2, C.blueL); R(x + 7, y + 3, 3, 2, C.blueL);
+  R(x + 13, y + 3, 2, 2, C.goldL); R(x + 2, y + 8, 2, 2, '#222'); R(x + 11, y + 8, 2, 2, '#222');
+  R(x + 4, y, 6, 2, C.red); R(x + 10, y - 1, 2, 2, C.white); // 聖誕帽
+}
+
+/* ================= 遊戲 2：接住恩典禮物 ================= */
+const Catch = {
+  id: 'catch', name: '接住恩典禮物', icon: '🎁', target: 30,
+  howto: '手指左右滑動，移動戴安全帽的小工程師。\n接住禮物 +1、星星 +3，\n小心煤炭會扣 2 分！',
+  init() { this.px = 90; this.items = []; this.spawn = 0; this.el = 0; },
+  down(x) { this.px = Math.max(12, Math.min(W - 12, x)); },
+  move(x) { this.px = Math.max(12, Math.min(W - 12, x)); },
+  update(dt) {
+    this.el += dt; this.spawn -= dt;
+    if (this.spawn <= 0) {
+      this.spawn = Math.max(0.28, 0.6 - this.el * 0.01);
+      const r = Math.random(); const type = r < 0.12 ? 'star' : r < 0.32 ? 'coal' : 'gift';
+      const ks = ['red', 'green', 'gold', 'blue', 'white'];
+      this.items.push({ x: 8 + Math.random() * (W - 16), y: -10, v: 55 + Math.random() * 40 + this.el * 1.5, type, k: ks[(Math.random() * ks.length) | 0] });
+    }
+    for (const it of this.items) {
+      it.y += it.v * dt;
+      if (!it.done && it.y > 250 && it.y < 262 && Math.abs(it.x - this.px) < 14) {
+        it.done = true;
+        if (it.type === 'gift') { addScore(1, it.x, 250, '+1'); sfx('good'); }
+        else if (it.type === 'star') { addScore(3, it.x, 250, '+3'); sfx('great'); }
+        else { addScore(-2, it.x, 250, '-2', C.redL); sfx('bad'); }
+      }
+    }
+    this.items = this.items.filter(i => !i.done && i.y < H);
+  },
+  draw() {
+    drawSky(); drawSkyline(282);
+    R(0, 282, W, 38, C.snow); for (let x = 0; x < W; x += 9) R(x, 282, 5, 1, '#ffffff');
+    for (const it of this.items) {
+      if (it.type === 'gift') { brick(it.x - 5, it.y - 4, 11, 8, it.k, true); R(it.x - 1, it.y - 4, 2, 8, it.k === 'gold' ? C.red : C.gold); }
+      else if (it.type === 'star') starShape(it.x, it.y, 1);
+      else brick(it.x - 4, it.y - 3, 8, 7, 'coal', true);
+    }
+    drawEngineer(this.px - 8, 262);
+  }
+};
+function drawEngineer(x, y) {
+  brick(x - 4, y - 6, 24, 5, 'red', true); // 頭上的積木籃
+  R(x + 3, y, 10, 3, C.gold); R(x + 1, y + 3, 14, 2, C.gold); R(x + 3, y, 10, 1, C.goldL); // 安全帽
+  R(x + 4, y + 5, 8, 5, '#f1c27d'); R(x + 5, y + 7, 1, 1, '#000'); R(x + 10, y + 7, 1, 1, '#000');
+  R(x + 3, y + 10, 10, 6, '#ff7a00'); R(x + 3, y + 12, 10, 1, C.goldL); // 反光背心
+  R(x + 4, y + 16, 3, 4, C.blue); R(x + 9, y + 16, 3, 4, C.blue);
+}
+
+/* ================= 遊戲 3：點亮聖誕城市 ================= */
+const Light = {
+  id: 'light', name: '點亮聖誕城市', icon: '💡', target: 20,
+  howto: '城市裡的燈會一閃一閃求救！\n趁它閃爍時快點一下，把燈點亮。\n全部點亮再加 5 分！',
+  init() {
+    const s = [];
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 2; c++) s.push({ x: 80 + c * 16, y: 112 + r * 26 });
+    s.push({ x: 26, y: 174 }, { x: 12, y: 238 }, { x: 46, y: 238 }, { x: 132, y: 246 }, { x: 150, y: 246 }, { x: 160, y: 178 });
+    this.spots = s.map(p => ({ ...p, lit: false, act: 0 })); this.spawn = 0.3; this.el = 0; this.flash = 0;
+  },
+  down(x, y) {
+    let best = null, bd = 15;
+    for (const s of this.spots) if (s.act > 0) { const d = Math.hypot(s.x - x, s.y - y); if (d < bd) { bd = d; best = s; } }
+    if (best) {
+      best.lit = true; best.act = 0; addScore(1, best.x, best.y - 6, '+1'); sfx('good');
+      if (this.spots.every(s => s.lit)) { addScore(5, 90, 90, '全城點亮 +5'); sfx('great'); this.flash = 0.9; }
+    }
+  },
+  update(dt) {
+    this.el += dt;
+    if (this.flash > 0) { this.flash -= dt; if (this.flash <= 0) this.spots.forEach(s => { s.lit = false; s.act = 0; }); return; }
+    for (const s of this.spots) if (s.act > 0) s.act -= dt;
+    this.spawn -= dt;
+    if (this.spawn <= 0) {
+      this.spawn = Math.max(0.3, 0.6 - this.el * 0.01);
+      const cand = this.spots.filter(s => !s.lit && s.act <= 0);
+      if (cand.length) cand[(Math.random() * cand.length) | 0].act = Math.max(0.9, 1.5 - this.el * 0.02);
+    }
+  },
+  draw() {
+    drawSky(); drawSkyline(250, '#0a1730');
+    R(0, 262, W, 58, C.snow);
+    // 斜張橋
+    R(23, 168, 6, 92, '#3a4f73'); R(0, 240, 66, 4, '#3a4f73');
+    for (let i = 1; i <= 6; i++) { const ex = 26 - i * 4, ex2 = 26 + i * 6; for (let k = 0; k < 10; k++) { const t = k / 10; R(26 + (ex - 26) * t, 172 + 68 * t, 1, 1, '#6b84ad'); R(26 + (ex2 - 26) * t, 172 + 68 * t, 1, 1, '#6b84ad'); } }
+    // 辦公大樓
+    R(70, 96, 40, 166, '#2a3f66'); R(70, 96, 40, 2, '#4a6a9a'); R(86, 86, 8, 10, '#2a3f66'); R(89, 78, 2, 8, C.grayL);
+    // 高架捷運
+    R(112, 256, 68, 4, '#3a4f73'); R(124, 260, 4, 22, '#3a4f73'); R(164, 260, 4, 22, '#3a4f73');
+    R(122, 240, 44, 14, C.white); R(122, 250, 44, 2, C.red);
+    // 聖誕樹
+    for (let i = 0; i < 46; i++) R(160 - i / 3, 184 + i, (i / 3) * 2 + 1, 1, i % 6 < 3 ? C.green : C.greenD);
+    R(157, 230, 6, 10, C.brown);
+    const lit = this.spots.filter(s => s.lit).length;
+    for (const s of this.spots) {
+      if (s.lit || this.flash > 0) { ctx.fillStyle = 'rgba(255,230,120,.25)'; ctx.fillRect(s.x - 6, s.y - 6, 12, 12); R(s.x - 3, s.y - 3, 6, 6, C.gold); R(s.x - 2, s.y - 2, 3, 3, C.goldL); }
+      else if (s.act > 0) {
+        const on = Math.sin(T * 20) > 0; R(s.x - 3, s.y - 3, 6, 6, on ? C.goldL : '#555');
+        const r = 6 + (Math.sin(T * 10) + 1) * 2; ctx.strokeStyle = C.white; ctx.lineWidth = 1; ctx.strokeRect(Math.round(s.x - r) + .5, Math.round(s.y - r) + .5, r * 2, r * 2);
+      } else R(s.x - 3, s.y - 3, 6, 6, '#1b2740');
+    }
+    R(10, 296, 160, 6, '#334'); R(10, 296, 160 * lit / this.spots.length, 6, C.gold);
+  }
+};
+
+/* ================= 遊戲 4：積木聖誕樹 ================= */
+const Stack = {
+  id: 'stack', name: '積木聖誕樹', icon: '🎄', target: 16,
+  howto: '積木會左右移動，\n看準時機點一下讓它落下疊高。\n疊得越準，聖誕樹越高；\n疊到樹頂放上星星再加 5 分！',
+  init() { this.base = 262; this.h = 9; this.reset(); this.chips = []; this.done = 0; this.camOff = 0; },
+  reset() { this.layers = [{ x: 40, w: 100, k: 'green', orn: this.orn(100) }]; this.newBrick(); this.star = false; },
+  orn(w) { const a = []; for (let i = 0; i < w / 18; i++) a.push({ dx: 3 + Math.random() * (w - 8), c: [C.red, C.gold, C.white, C.blueL][(Math.random() * 4) | 0] }); return a; },
+  newBrick() {
+    const t = this.layers[this.layers.length - 1]; const fromLeft = this.layers.length % 2 === 0;
+    const w = Math.max(8, t.w - 6);
+    this.cur = { x: fromLeft ? 0 : W - w, w, dir: fromLeft ? 1 : -1, spd: Math.min(150, 55 + this.layers.length * 7) };
+  },
+  down() {
+    if (this.done > 0) return;
+    const t = this.layers[this.layers.length - 1], c = this.cur;
+    const L = Math.max(c.x, t.x), Rr = Math.min(c.x + c.w, t.x + t.w); let w = Rr - L;
+    if (w <= 1) { this.chips.push({ x: c.x, y: this.yOf(this.layers.length), w: c.w, vy: 0 }); sfx('bad'); pop(90, 140, '沒疊到！', C.redL); this.newBrick(); return; }
+    let x = L; const perfect = Math.abs(c.x - (t.x + (t.w - c.w) / 2)) < 2.5;
+    if (perfect) { x = t.x + (t.w - c.w) / 2; w = c.w; }
+    else { const cx = c.x < t.x ? c.x : Rr; this.chips.push({ x: cx, y: this.yOf(this.layers.length), w: c.w - w, vy: 0 }); }
+    this.layers.push({ x, w, k: this.layers.length % 4 === 3 ? 'red' : 'green', orn: this.orn(w) });
+    addScore(perfect ? 2 : 1, x + w / 2, this.yOf(this.layers.length) + this.camOff - 8, perfect ? '完美 +2' : '+1');
+    sfx(perfect ? 'great' : 'good');
+    if (w < 16 || this.layers.length >= 20) { this.star = true; this.done = 1.1; addScore(5, 90, 120, '聖誕樹完成 +5'); sfx('jingle'); }
+    else this.newBrick();
+  },
+  yOf(i) { return this.base - i * this.h; },
+  update(dt) {
+    if (this.done > 0) { this.done -= dt; if (this.done <= 0) { this.reset(); } }
+    else { const c = this.cur; c.x += c.dir * c.spd * dt; if (c.x < 0) { c.x = 0; c.dir = 1; } if (c.x + c.w > W) { c.x = W - c.w; c.dir = -1; } }
+    const want = Math.max(0, 150 - this.yOf(this.layers.length));
+    this.camOff += (want - this.camOff) * Math.min(1, dt * 6);
+    for (const ch of this.chips) { ch.vy += 300 * dt; ch.y += ch.vy * dt; }
+    this.chips = this.chips.filter(ch => ch.y < H + 40);
+  },
+  draw() {
+    drawSky(); drawSkyline(290);
+    const o = this.camOff;
+    R(0, 290 + o, W, 40, C.snow);
+    R(84, this.base + 9 + o, 12, 20, C.brown);
+    this.layers.forEach((l, i) => { const y = this.yOf(i) + o; brick(l.x, y, l.w, this.h, l.k, true); for (const d of l.orn) R(l.x + d.dx, y + 4, 2, 2, d.c); });
+    if (this.star) { const t = this.layers[this.layers.length - 1]; starShape(t.x + t.w / 2, this.yOf(this.layers.length) + o - 2, 1); }
+    else if (this.done <= 0) { const c = this.cur; brick(c.x, this.yOf(this.layers.length) + o, c.w, this.h, this.layers.length % 4 === 3 ? 'red' : 'green', true); }
+    for (const ch of this.chips) brick(ch.x, ch.y + o, ch.w, this.h, 'green', false);
+  }
+};
+
+const GAMES = [Bridge, Catch, Light, Stack];
+
+/* ================= 流程控制 ================= */
+let G = null, score = 0, tLeft = GAME_SECONDS, running = false, scene = 'title';
+function addScore(n, x, y, txt, col) { score = Math.max(0, score + n); $('hScore').textContent = score; pop(x, y, txt || (n > 0 ? '+' + n : '' + n), col); }
+function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); scene = id; }
+function load() { try { return JSON.parse(store.get(KEY)); } catch { return null; } }
+function save(rec) { store.set(KEY, JSON.stringify(rec)); }
+function fit() {
+  const a = app.getBoundingClientRect();
+  CH = Math.max(H, Math.min(420, Math.round(W * a.height / a.width))); OFF = CH - H;
+  if (cv.height !== CH) cv.height = CH;
+  const s = Math.min(a.width / W, a.height / CH);
+  Object.assign(cv.style, { width: W * s + 'px', height: CH * s + 'px', left: (a.width - W * s) / 2 + 'px', top: (a.height - CH * s) / 2 + 'px' });
+}
+addEventListener('resize', fit); fit();
+
+function toLocal(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * CH / r.height - OFF }; }
+let pressed = false;
+cv.addEventListener('pointerdown', e => { if (!running) return; e.preventDefault(); pressed = true; const p = toLocal(e); G.down && G.down(p.x, p.y); });
+cv.addEventListener('pointermove', e => { if (!running) return; const p = toLocal(e); if (pressed || e.pointerType === 'mouse') G.move && G.move(p.x, p.y); });
+['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => cv.addEventListener(ev, () => { pressed = false; if (running && G.up) G.up(); }));
+document.addEventListener('contextmenu', e => { if (scene === 'game') e.preventDefault(); });
+
+function serial() { const ch = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 4; i++) s += ch[(Math.random() * ch.length) | 0]; return s; }
+function pickVerse(gid) { const pool = [...GAME_VERSES[gid], ...THEME_VERSES]; return pool[(Math.random() * pool.length) | 0]; }
+function fmtTime(ts) { const d = new Date(ts); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; }
+
+// 開場：抽籤動畫
+function initTitle() {
+  G = GAMES[(Math.random() * GAMES.length) | 0];
+  let i = 0; const el = $('roulette');
+  const iv = setInterval(() => { const g = GAMES[i++ % GAMES.length]; el.textContent = g.icon + ' ' + g.name; }, 90);
+  setTimeout(() => {
+    clearInterval(iv); el.textContent = G.icon + ' ' + G.name; $('howto').textContent = G.howto; $('btnStart').disabled = false;
+  }, 1600);
+}
+
+$('btnStart').onclick = () => {
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch { }
+  const verse = pickVerse(G.id);
+  save({ game: G.id, score: null, verse, ts: Date.now(), serial: serial(), msg: '', claimed: null });
+  show('game'); G.init(); score = 0; tLeft = GAME_SECONDS;
+  $('hName').textContent = G.icon + ' ' + G.name; $('hScore').textContent = 0; $('hTime').textContent = GAME_SECONDS; $('hud').classList.add('on');
+  $('cHow').textContent = G.howto; $('count').classList.add('on');
+  let n = 3; $('cNum').textContent = n; sfx('tick');
+  const iv = setInterval(() => {
+    n--; if (n > 0) { $('cNum').textContent = n; sfx('tick'); }
+    else { clearInterval(iv); $('count').classList.remove('on'); running = true; sfx('go'); }
+  }, 1000);
+};
+
+function endGame() {
+  running = false; pressed = false; $('hud').classList.remove('on');
+  const rec = load() || {}; rec.score = score; save(rec); sfx('jingle');
+  setTimeout(() => renderResult(rec), 400);
+}
+
+function renderResult(rec) {
+  const g = GAMES.find(x => x.id === rec.game) || GAMES[0];
+  G = g;
+  if (rec.score === null) { $('rTitle').textContent = '挑戰中斷了'; $('rScore').textContent = g.icon + ' ' + g.name + '：沒關係，祝福照樣送給你！'; $('rStars').textContent = '★'; }
+  else {
+    $('rTitle').textContent = '任務完成！';
+    $('rScore').textContent = `${g.icon} ${g.name}　得分 ${rec.score}`;
+    const st = rec.score >= g.target ? 3 : rec.score >= g.target * 0.4 ? 2 : 1;
+    $('rStars').textContent = '★'.repeat(st) + '☆'.repeat(3 - st);
+  }
+  $('rVerse').textContent = '「' + rec.verse[0] + '」'; $('rRef').textContent = '—— ' + rec.verse[1];
+  $('msg').value = rec.msg || ''; $('savedTip').textContent = rec.msg ? '✓ 已存在你的手機' : '';
+  show('result');
+}
+
+$('btnSave').onclick = () => { const rec = load(); rec.msg = $('msg').value.trim(); save(rec); $('savedTip').textContent = '✓ 已存在你的手機（' + fmtTime(Date.now()) + '）'; };
+$('msg').addEventListener('input', () => { $('savedTip').textContent = ''; });
+
+$('btnStaff').onclick = () => {
+  const rec = load(); $('sSerial').textContent = '#' + rec.serial;
+  const g = GAMES.find(x => x.id === rec.game);
+  $('sInfo').textContent = `${g.icon} ${g.name}・${fmtTime(rec.ts)} 完成`;
+  if (rec.claimed) { $('btnClaim').style.display = 'none'; $('claimedBox').style.display = 'block'; $('claimedTxt').textContent = '🍬 已於 ' + fmtTime(rec.claimed) + ' 領取'; }
+  else { $('btnClaim').style.display = 'block'; $('claimedBox').style.display = 'none'; }
+  show('staff');
+};
+$('btnClaim').onclick = () => {
+  if (!confirm('工作人員確認：已發放拐杖糖？\n（確認後此手機會標記為已領取）')) return;
+  const rec = load(); rec.claimed = Date.now(); save(rec); $('btnStaff').onclick();
+};
+$('btnBack1').onclick = $('btnBack2').onclick = () => show('result');
+
+/* ================= 祝福卡圖片 ================= */
+function wrap(c, text, maxW) {
+  const lines = []; let line = '';
+  for (const ch of text) { if (c.measureText(line + ch).width > maxW && line) { if ('，。；！？、」：'.includes(ch)) { line += ch; lines.push(line); line = ''; continue; } lines.push(line); line = ch; } else line += ch; }
+  if (line) lines.push(line); return lines;
+}
+function makeCard(rec) {
+  const cw = 1080, ch = 1440, k = document.createElement('canvas'); k.width = cw; k.height = ch; const c = k.getContext('2d');
+  const F = '"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif';
+  c.fillStyle = '#0b1a33'; c.fillRect(0, 0, cw, ch);
+  for (let i = 0; i < 160; i++) { c.fillStyle = Math.random() < .5 ? '#ffffff' : '#9fc3f0'; const s = Math.random() < .3 ? 12 : 6; c.fillRect(((Math.random() * cw / 6) | 0) * 6, ((Math.random() * ch / 6) | 0) * 6, s, s); }
+  // 積木邊框
+  const cols = [['#d62828', '#ff6b6b', '#8a1414'], ['#2a9d4b', '#6fdc8c', '#165c2b'], ['#f4c430', '#fff3a0', '#b8860b']];
+  const bk = (x, y, w, h, i) => { const [m, l, d] = cols[i % 3]; c.fillStyle = m; c.fillRect(x, y, w, h); c.fillStyle = l; c.fillRect(x, y, w, 6); c.fillRect(x, y, 6, h); c.fillStyle = d; c.fillRect(x, y + h - 6, w, 6); c.fillRect(x + w - 6, y, 6, h); c.fillStyle = l; c.fillRect(x + 14, y + 12, 18, 18); c.fillRect(x + w - 32, y + 12, 18, 18); };
+  let i = 0; for (let x = 0; x < cw; x += 90) { bk(x, 0, 90, 54, i++); bk(x, ch - 54, 90, 54, i++); }
+  for (let y = 54; y < ch - 54; y += 90) { bk(0, y, 54, 90, i++); bk(cw - 54, y, 54, 90, i++); }
+  // 伯利恆之星
+  c.fillStyle = '#f4c430'; c.fillRect(528, 90, 24, 132); c.fillRect(474, 144, 132, 24); c.fillStyle = '#fff3a0'; c.fillRect(516, 132, 48, 48);
+  c.textAlign = 'center'; c.fillStyle = '#f4c430'; c.font = `bold 84px ${F}`;
+  c.fillStyle = '#8a1414'; c.fillText('聖誕的終極寶藏', cw / 2 + 6, 326); c.fillStyle = '#f4c430'; c.fillText('聖誕的終極寶藏', cw / 2, 320);
+  c.fillStyle = '#fff8e7'; c.font = `36px ${F}`; c.fillText('台灣世曦飛揚社 · 2026 聖誕報佳音', cw / 2, 384);
+  const g = GAMES.find(x => x.id === rec.game);
+  c.font = `bold 38px ${F}`; c.fillStyle = '#6fdc8c';
+  c.fillText(`${g.name}　${rec.score === null ? '' : '得分 ' + rec.score}`, cw / 2, 452);
+  // 經文框
+  c.font = `bold 52px ${F}`; const vl = wrap(c, '「' + rec.verse[0] + '」', 820);
+  const vh = vl.length * 80 + 120; const vy = 500;
+  c.fillStyle = '#12284a'; c.fillRect(110, vy, 860, vh); c.strokeStyle = '#fff8e7'; c.lineWidth = 8; c.strokeRect(110, vy, 860, vh);
+  c.fillStyle = '#fff8e7'; c.textAlign = 'left'; vl.forEach((l, j) => c.fillText(l, 140, vy + 80 + j * 80));
+  c.textAlign = 'right'; c.fillStyle = '#f4c430'; c.font = `40px ${F}`; c.fillText('—— ' + rec.verse[1], 940, vy + vh - 34);
+  // 祝福
+  let y = vy + vh + 90; c.textAlign = 'center';
+  if (rec.msg) {
+    c.fillStyle = '#f4c430'; c.font = `bold 40px ${F}`; c.fillText('✦ 我的新年祝福 ✦', cw / 2, y); y += 70;
+    c.fillStyle = '#ffffff'; c.font = `44px ${F}`; wrap(c, rec.msg, 820).forEach(l => { c.fillText(l, cw / 2, y); y += 64; });
+  }
+  // 底部像素積木聖誕樹（填滿剩餘空間）
+  const top = y + 20, bottom = ch - 170, avail = bottom - top;
+  if (avail > 160) {
+    const rows = Math.min(9, Math.floor((avail - 60) / 34)), bh = 30, tx = cw / 2;
+    const baseY = top + 30 + rows * (bh + 4);
+    for (let r = 0; r < rows; r++) {
+      const w = 90 + r * 50, x = tx - w / 2, yy = top + 30 + r * (bh + 4);
+      const g = r % 3 === 2 ? ['#d62828', '#ff6b6b', '#8a1414'] : ['#2a9d4b', '#6fdc8c', '#165c2b'];
+      c.fillStyle = g[0]; c.fillRect(x, yy, w, bh); c.fillStyle = g[1]; c.fillRect(x, yy, w, 5); c.fillStyle = g[2]; c.fillRect(x, yy + bh - 5, w, 5);
+      for (let sx = x + 10; sx + 20 < x + w; sx += 30) { c.fillStyle = g[1]; c.fillRect(sx, yy - 8, 18, 8); }
+      for (let o = x + 20; o < x + w - 20; o += 46) { c.fillStyle = ['#f4c430', '#ffffff', '#4a90d9'][((o / 46) | 0) % 3]; c.fillRect(o, yy + 11, 10, 10); }
+    }
+    c.fillStyle = '#f4c430'; c.fillRect(tx - 8, top - 22, 16, 64); c.fillRect(tx - 32, top + 2, 64, 16);
+    c.fillStyle = '#8b5a2b'; c.fillRect(tx - 24, baseY, 48, 40);
+    // 兩位戴安全帽的小工程師
+    const eng = (ex, ey) => { c.fillStyle = '#f4c430'; c.fillRect(ex + 6, ey, 36, 10); c.fillRect(ex, ey + 10, 48, 8); c.fillStyle = '#f1c27d'; c.fillRect(ex + 10, ey + 18, 28, 18); c.fillStyle = '#000'; c.fillRect(ex + 15, ey + 24, 4, 4); c.fillRect(ex + 29, ey + 24, 4, 4); c.fillStyle = '#ff7a00'; c.fillRect(ex + 8, ey + 36, 32, 22); c.fillStyle = '#fff3a0'; c.fillRect(ex + 8, ey + 44, 32, 4); c.fillStyle = '#1d4e89'; c.fillRect(ex + 12, ey + 58, 10, 14); c.fillRect(ex + 26, ey + 58, 10, 14); };
+    eng(tx - 260, baseY - 32); eng(tx + 212, baseY - 32);
+  }
+  c.fillStyle = '#fff8e7'; c.font = `bold 44px ${F}`; c.fillText('Merry Christmas & Happy New Year', cw / 2, ch - 110);
+  return k;
+}
+function shareText(rec) {
+  const g = GAMES.find(x => x.id === rec.game);
+  return `🎄 我在世曦聖誕報佳音玩了「${g.name}」${rec.score !== null ? '，得分 ' + rec.score : ''}！\n抽到的祝福經文：\n「${rec.verse[0]}」（${rec.verse[1]}）` + (rec.msg ? `\n我的新年祝福：${rec.msg}` : '') + `\n\n🎵 12/21、12/23 中午 12:00 一樓大廳報佳音，一起來！`;
+}
+$('btnCard').onclick = async () => {
+  const rec = load(); const k = makeCard(rec);
+  const blob = await new Promise(r => k.toBlob(r, 'image/png'));
+  const file = new File([blob], '世曦聖誕祝福卡.png', { type: 'image/png' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], text: shareText(rec) }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const url = k.toDataURL('image/png'); $('cardImg').src = url; $('dlLink').href = url; show('imgview');
+};
+$('btnLine').onclick = () => { const rec = load(); location.href = 'https://line.me/R/share?text=' + encodeURIComponent(shareText(rec)); };
+
+/* ================= 主迴圈 ================= */
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now; T += dt; updSnow(dt);
+  if (running) {
+    tLeft -= dt; $('hTime').textContent = Math.max(0, Math.ceil(tLeft));
+    G.update(dt); if (tLeft <= 0) endGame();
+  }
+  ctx.setTransform(1, 0, 0, 1, 0, 0); R(0, 0, W, OFF + 2, '#06101f');
+  ctx.setTransform(1, 0, 0, 1, 0, OFF);
+  if (scene === 'game' && G) G.draw();
+  else { drawSky(); drawSkyline(270); R(0, 290, W, 30, C.snow); drawTrain(20 + ((T * 25) % (W + 30)) - 30, 280); }
+  drawPops(dt); ctx.setTransform(1, 0, 0, 1, 0, 0); drawSnow();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+// 啟動：玩過就直接顯示祝福卡
+const prev = load();
+if (prev) renderResult(prev); else initTitle();
+</script>
+</body>
+</html>
