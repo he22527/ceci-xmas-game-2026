@@ -45,6 +45,12 @@ button.px:disabled{opacity:.5}
 #count{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
   pointer-events:none;z-index:6;text-align:center;padding:20px}
 #count.on{display:flex}
+#fw{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;z-index:7;text-align:center}
+#fw.on{display:flex}
+#fw div{font-weight:bold;letter-spacing:4px;opacity:0;animation:fwpop .6s steps(6) forwards}
+#fw .l1{font-size:44px;color:var(--gold);text-shadow:4px 4px 0 #8a1414,-2px -2px 0 #000}
+#fw .l2{font-size:36px;color:#fff;margin-top:14px;text-shadow:4px 4px 0 var(--green),-2px -2px 0 #000;animation-delay:.9s}
+@keyframes fwpop{0%{opacity:0;transform:scale(.3)}70%{opacity:1;transform:scale(1.15)}100%{opacity:1;transform:scale(1)}}
 #count .n{font-size:96px;color:var(--gold);text-shadow:6px 6px 0 #8a1414}
 #count .h{font-size:17px;line-height:1.6;background:rgba(8,20,40,.85);border:3px solid var(--ink);padding:10px 12px;white-space:pre-line;margin-top:10px}
 .score{font-size:22px;text-align:center;margin:4px 0}
@@ -62,6 +68,7 @@ textarea{width:100%;font:inherit;font-size:17px;padding:10px;border:3px solid #0
 <div id="app">
   <canvas id="cv"></canvas>
   <div id="hud"><span id="hName">🎮</span><span class="t">⏱ <span id="hTime">30</span></span><span>★ <span id="hScore">0</span></span></div>
+  <div id="fw"><div class="l1">聖誕節快樂</div><div class="l2">上帝祝福你</div></div>
   <div id="count"><div class="n" id="cNum">3</div><div class="h" id="cHow"></div></div>
 
   <!-- 開場 -->
@@ -124,7 +131,7 @@ textarea{width:100%;font:inherit;font-size:17px;padding:10px;border:3px solid #0
 'use strict';
 /* ================= 基本設定 ================= */
 const KEY = 'ceci_xmas_2026_game';
-const GAME_SECONDS = 30;
+const GAME_SECONDS = /[?&]fw=1/.test(location.search) ? 5 : 30; // 預覽用：?fw=1 只玩 5 秒
 const W = 180, H = 320; // 遊戲邏輯座標；畫布可往上加高（OFF）
 let CH = 320, OFF = 0;
 const $ = id => document.getElementById(id);
@@ -140,36 +147,82 @@ const store = {
 };
 if (/[?&]reset=ceci/.test(location.search)) {
   store.del(KEY);
-  history.replaceState(null, '', location.pathname);
+  history.replaceState(null, '', location.pathname + (/[?&]fw=1/.test(location.search) ? '?fw=1' : ''));
 }
 
-/* ================= 經文（和合本） ================= */
-const THEME_VERSES = [
-  ['神就是愛；住在愛裡面的，就是住在神裡面，神也住在他裡面。', '約翰一書 4:16'],
-  ['因為你的財寶在哪裡，你的心也在那裡。', '馬太福音 6:21'],
-  ['不要懼怕！我報給你們大喜的信息，是關乎萬民的；因今天在大衛的城裡，為你們生了救主，就是主基督。', '路加福音 2:10-11'],
-  ['我們有這寶貝放在瓦器裡，要顯明這莫大的能力是出於神，不是出於我們。', '哥林多後書 4:7'],
-];
+/* 經文（和合本）：每款 7 則，對應「聖誕的終極寶藏」、12/22「神就是愛」、12/24「發現聖誕節裡的寶物」 */
 const GAME_VERSES = {
-  bridge: [
-    ['我就是道路、真理、生命；若不藉著我，沒有人能到父那裡去。', '約翰福音 14:6'],
-    ['在曠野預備耶和華的路，在沙漠地修平我們神的道。', '以賽亞書 40:3'],
-    ['因為只有一位神，在神和人中間只有一位中保，乃是降世為人的基督耶穌。', '提摩太前書 2:5'],
-  ],
-  catch: [
-    ['各樣美善的恩賜和各樣全備的賞賜都是從上頭來的，從眾光之父那裡降下來的。', '雅各書 1:17'],
+  bridge: [ // 搭橋送福音：中保、和好、道路
     ['神愛世人，甚至將他的獨生子賜給他們，叫一切信他的，不至滅亡，反得永生。', '約翰福音 3:16'],
+    ['我就是道路、真理、生命；若不藉著我，沒有人能到父那裡去。', '約翰福音 14:6'],
+    ['因為只有一位神，在神和人中間只有一位中保，乃是降世為人的基督耶穌。', '提摩太前書 2:5'],
+    ['因他使我們和睦，將兩下合而為一，拆毀了中間隔斷的牆。', '以弗所書 2:14'],
+    ['惟有基督在我們還作罪人的時候為我們死，神的愛就在此向我們顯明了。', '羅馬書 5:8'],
+    ['不要懼怕！我報給你們大喜的信息，是關乎萬民的；因今天在大衛的城裡，為你們生了救主，就是主基督。', '路加福音 2:10-11'],
+    ['因我看你為寶為尊；又因我愛你……', '以賽亞書 43:4'],
+  ],
+  catch: [ // 接住恩典禮物：恩賜、禮物
+    ['各樣美善的恩賜和各樣全備的賞賜都是從上頭來的，從眾光之父那裡降下來的。', '雅各書 1:17'],
     ['感謝神，因他有說不盡的恩賜！', '哥林多後書 9:15'],
+    ['惟有神的恩賜，在我們的主基督耶穌裡，乃是永生。', '羅馬書 6:23'],
+    ['你們得救是本乎恩，也因著信；這並不是出於自己，乃是神所賜的。', '以弗所書 2:8'],
+    ['你們雖然不好，尚且知道拿好東西給兒女，何況你們在天上的父，豈不更把好東西給求他的人嗎？', '馬太福音 7:11'],
+    ['因有一嬰孩為我們而生；有一子賜給我們……他名稱為奇妙策士、全能的神、永在的父、和平的君。', '以賽亞書 9:6'],
+    ['神差他獨生子到世間來，使我們藉著他得生，神愛我們的心在此就顯明了。', '約翰一書 4:9'],
   ],
-  light: [
+  light: [ // 點亮聖誕城市：光、星、發現
     ['我是世界的光。跟從我的，就不在黑暗裡走，必要得著生命的光。', '約翰福音 8:12'],
-    ['你們是世上的光。城造在山上是不能隱藏的。', '馬太福音 5:14'],
     ['在黑暗中行走的百姓看見了大光；住在死蔭之地的人有光照耀他們。', '以賽亞書 9:2'],
+    ['那光是真光，照亮一切生在世上的人。', '約翰福音 1:9'],
+    ['興起，發光！因為你的光已經來到！耶和華的榮耀發現照耀你。', '以賽亞書 60:1'],
+    ['那吩咐光從黑暗裡照出來的神，已經照在我們心裡，叫我們得知神榮耀的光顯在耶穌基督的面上。', '哥林多後書 4:6'],
+    ['我們有這寶貝放在瓦器裡，要顯明這莫大的能力是出於神，不是出於我們。', '哥林多後書 4:7'],
+    ['神就是愛；住在愛裡面的，就是住在神裡面，神也住在他裡面。', '約翰一書 4:16'],
   ],
-  stack: [
-    ['若不是耶和華建造房屋，建造的人就枉然勞力。', '詩篇 127:1'],
+  stack: [ // 積木聖誕樹：根基、房角石、建造
     ['因為那已經立好的根基就是耶穌基督，此外沒有人能立別的根基。', '哥林多前書 3:11'],
+    ['若不是耶和華建造房屋，建造的人就枉然勞力。', '詩篇 127:1'],
     ['凡聽見我這話就去行的，好比一個聰明人，把房子蓋在磐石上。', '馬太福音 7:24'],
+    ['看哪，我把所揀選、所寶貴的房角石安放在錫安；信靠他的人必不至於羞愧。', '彼得前書 2:6'],
+    ['使基督因你們的信，住在你們心裡，叫你們的愛心有根有基。', '以弗所書 3:17'],
+    ['在至高之處榮耀歸與神！在地上平安歸與他所喜悅的人！', '路加福音 2:14'],
+    ['神就是愛；住在愛裡面的，就是住在神裡面，神也住在他裡面。', '約翰一書 4:16'],
+  ],
+  metro: [ // 捷運準點進站：時候、迎接、同在
+    ['及至時候滿足，神就差遣他的兒子，為女子所生。', '加拉太書 4:4'],
+    ['我若去為你們預備了地方，就必再來接你們到我那裡去；我在那裡，叫你們也在那裡。', '約翰福音 14:3'],
+    ['凡勞苦擔重擔的人可以到我這裡來，我就使你們得安息。', '馬太福音 11:28'],
+    ['看哪，我站在門外叩門，若有聽見我聲音就開門的，我要進去到他那裡，我與他，他與我一同坐席。', '啟示錄 3:20'],
+    ['凡接待他的，就是信他名的人，他就賜他們權柄，作神的兒女。', '約翰福音 1:12'],
+    ['我們愛，因為神先愛我們。', '約翰一書 4:19'],
+    ['因為你的財寶在哪裡，你的心也在那裡。', '馬太福音 6:21'],
+  ],
+  tunnel: [ // 潛盾機穿隧道：地裡的寶貝、隱藏的珍寶
+    ['天國好像寶貝藏在地裡，人遇見了就把它藏起來，歡歡喜喜的去變賣一切所有的，買這塊地。', '馬太福音 13:44'],
+    ['尋找他，如尋找銀子，搜求他，如搜求隱藏的珍寶，你就明白敬畏耶和華，得以認識神。', '箴言 2:4-5'],
+    ['所積蓄的一切智慧知識，都在他裡面藏著。', '歌羅西書 2:3'],
+    ['我雖然行過死蔭的幽谷，也不怕遭害，因為你與我同在。', '詩篇 23:4'],
+    ['我必在曠野開道路，在沙漠開江河。', '以賽亞書 43:19'],
+    ['光照在黑暗裡，黑暗卻不接受光。', '約翰福音 1:5'],
+    ['是高處的，是低處的，是別的受造之物，都不能叫我們與神的愛隔絕；這愛是在我們的主基督耶穌裡的。', '羅馬書 8:39'],
+  ],
+  circuit: [ // 接通聖誕電路：連結、常在、能力
+    ['我是葡萄樹，你們是枝子。常在我裡面的，我也常在他裡面，這人就多結果子。', '約翰福音 15:5'],
+    ['我愛你們，正如父愛我一樣；你們要常在我的愛裡。', '約翰福音 15:9'],
+    ['但聖靈降臨在你們身上，你們就必得著能力。', '使徒行傳 1:8'],
+    ['我靠著那加給我力量的，凡事都能做。', '腓立比書 4:13'],
+    ['但願使人有盼望的神，因信將諸般的喜樂、平安充滿你們的心，使你們藉著聖靈的能力大有盼望。', '羅馬書 15:13'],
+    ['道成了肉身，住在我們中間，充充滿滿的有恩典有真理。', '約翰福音 1:14'],
+    ['我們有這寶貝放在瓦器裡，要顯明這莫大的能力是出於神，不是出於我們。', '哥林多後書 4:7'],
+  ],
+  inspect: [ // 品管工程師找瑕疵：試驗、更新、尋回
+    ['叫你們的信心既被試驗，就比那被火試驗仍然能壞的金子更顯寶貴。', '彼得前書 1:7'],
+    ['只要積攢財寶在天上，天上沒有蟲子咬，不能銹壞，也沒有賊挖窟窿來偷。', '馬太福音 6:20'],
+    ['若有人在基督裡，他就是新造的人，舊事已過，都變成新的了。', '哥林多後書 5:17'],
+    ['我們原是他的工作，在基督耶穌裡造成的，為要叫我們行善。', '以弗所書 2:10'],
+    ['我失落的那塊錢已經找著了，你們和我一同歡喜吧！', '路加福音 15:9'],
+    ['人子來，為要尋找拯救失喪的人。', '路加福音 19:10'],
+    ['我們不至消滅，是出於耶和華諸般的慈愛；是因他的憐憫不至斷絕。每早晨，這都是新的。', '耶利米哀歌 3:22-23'],
   ],
 };
 
@@ -460,7 +513,232 @@ const Stack = {
   }
 };
 
-const GAMES = [Bridge, Catch, Light, Stack];
+/* ================= 遊戲 5：捷運準點進站（軌道） ================= */
+function drawPassenger(x, y, k) {
+  R(x + 1, y - 2, 4, 2, C.red); R(x + 4, y - 3, 1, 1, C.white);
+  R(x + 1, y, 4, 3, '#f1c27d'); R(x, y + 3, 6, 6, [C.blue, C.green, '#7a3fa0'][k % 3]);
+  R(x + 1, y + 9, 1, 3, '#222'); R(x + 4, y + 9, 1, 3, '#222');
+}
+function drawMetro(fx, y) {
+  const L = 72, x = fx - L;
+  R(x, y, L, 18, C.white); R(x, y, L, 1, '#ffffff'); R(x, y + 11, L, 2, C.blue); R(x, y + 13, L, 1, C.red);
+  for (let wx = x + 4; wx < fx - 10; wx += 12) R(wx, y + 3, 7, 6, C.blueL);
+  R(fx - 7, y + 2, 7, 9, '#223'); R(fx - 2, y + 14, 2, 2, C.goldL);
+  R(x + 6, y + 18, 4, 2, '#222'); R(fx - 14, y + 18, 4, 2, '#222');
+  R(x + L / 2 - 6, y - 3, 10, 3, C.red); R(x + L / 2 + 4, y - 4, 2, 2, C.white); // 車頂聖誕帽
+}
+const Metro = {
+  id: 'metro', name: '捷運準點進站', icon: '🚇', target: 8,
+  howto: '捷運列車進站囉！\n按住畫面踩煞車，放開就滑行。\n讓車頭剛好停在金色停車線，\n接走等車的聖誕乘客！',
+  init() { this.py = 210; this.newTrain(); },
+  newTrain() { this.stop = 100 + Math.random() * 55; this.x = -4; this.v = 150 + Math.random() * 30; this.state = 'run'; this.brake = false; this.res = 0; },
+  down() { this.brake = true; },
+  up() { this.brake = false; },
+  update(dt) {
+    if (this.state === 'run') {
+      this.v = Math.max(0, this.v - (this.brake ? 170 : 12) * dt); this.x += this.v * dt;
+      if (this.x > 178) { this.state = 'over'; this.res = 0.9; sfx('bad'); pop(110, this.py - 40, '衝過頭了！', C.redL); }
+      else if (this.v <= 0) {
+        const e = Math.abs(this.x - this.stop), p = e <= 3 ? 3 : e <= 8 ? 2 : e <= 16 ? 1 : 0;
+        if (p) { addScore(p, this.stop, this.py - 40, p === 3 ? '完美停靠 +3' : '+' + p); sfx(p === 3 ? 'great' : 'good'); this.state = 'board'; this.res = 1.0; }
+        else { pop(this.stop, this.py - 40, '差一點！', C.redL); sfx('bad'); this.state = 'miss'; this.res = 0.8; }
+      }
+    } else {
+      this.res -= dt; if (this.state === 'over') this.x += 140 * dt;
+      if (this.res <= 0) this.newTrain();
+    }
+  },
+  draw() {
+    drawSky(); drawSkyline(200);
+    const py = this.py;
+    R(0, H - 30, W, 30, C.snow);
+    for (let x = 12; x < W; x += 52) { R(x, py + 18, 8, H - py - 48, '#4a5563'); R(x, py + 18, 1, H - py - 48, C.gray); }
+    R(0, py + 12, W, 6, '#5c6773'); R(0, py + 12, W, 1, C.grayL);
+    R(56, py + 2, W - 56, 10, C.grayD); R(56, py + 2, W - 56, 1, C.grayL);           // 月台
+    R(60, py - 44, W - 60, 4, C.red); for (let x = 66; x < W; x += 38) R(x, py - 40, 2, 42, C.grayD); // 雨棚
+    R(this.stop - 1, py - 34, 2, 46, C.gold); R(this.stop - 5, py - 38, 10, 4, C.gold);   // 停車線
+    if (!(this.state === 'board' && this.res < 0.6)) for (let i = 0; i < 3; i++) drawPassenger(this.stop - 16 + i * 8, py - 12, i);
+    drawMetro(this.x, py - 20);
+    if (this.state === 'run' && score === 0 && this.x < 50) { ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = C.white; ctx.fillText('按住＝煞車', 90, 140); }
+  }
+};
+
+/* ================= 遊戲 6：潛盾機穿隧道（土建・大地） ================= */
+function drawTBM(x, y) {
+  R(x, y - 7, 22, 14, C.gold); R(x, y - 7, 22, 2, C.goldL); R(x, y + 5, 22, 2, C.goldD); R(x + 4, y - 2, 10, 2, C.red);
+  R(x + 22, y - 8, 4, 16, C.grayD);
+  for (let k = 0; k < 4; k++) { const yy = y + Math.round(Math.sin(T * 12 + k * 1.57) * 6); R(x + 26, yy - 1, 2, 2, C.grayL); }
+  R(x + 6, y - 10, 6, 3, C.red); R(x + 11, y - 11, 2, 2, C.white); // 聖誕帽
+}
+const Tunnel = {
+  id: 'tunnel', name: '潛盾機穿隧道', icon: '🚜', target: 12,
+  howto: '操控潛盾機在地底開隧道！\n按住往上、放開往下，\n挖到寶石 +1，\n撞到堅硬岩盤 -1。',
+  init() { this.y = 170; this.vy = 0; this.hold = false; this.obs = []; this.spawn = 0.6; this.el = 0; this.hurt = 0; this.trail = []; this.tt = 0; },
+  down() { this.hold = true; },
+  up() { this.hold = false; },
+  update(dt) {
+    this.el += dt; const sp = 45 + this.el * 1.2;
+    this.vy = Math.max(-90, Math.min(90, this.vy + (this.hold ? -220 : 170) * dt)); this.y += this.vy * dt;
+    if (this.y < 86) { this.y = 86; this.vy = 0; } if (this.y > 280) { this.y = 280; this.vy = 0; }
+    this.tt += dt; if (this.tt > 0.06) { this.tt = 0; this.trail.push({ x: 40, y: this.y }); }
+    for (const t of this.trail) t.x -= sp * dt; this.trail = this.trail.filter(t => t.x > -12);
+    this.spawn -= dt;
+    if (this.spawn <= 0) {
+      this.spawn = Math.max(0.42, 0.85 - this.el * 0.012);
+      if (Math.random() < 0.42) this.obs.push({ x: W + 12, y: 92 + Math.random() * 182, type: 'rock', s: 9 + Math.random() * 9 });
+      else this.obs.push({ x: W + 8, y: 92 + Math.random() * 182, type: 'gem', k: [C.redL, C.greenL, C.blueL, C.goldL][(Math.random() * 4) | 0] });
+    }
+    if (this.hurt > 0) this.hurt -= dt;
+    for (const o of this.obs) {
+      o.x -= sp * dt; if (o.done) continue;
+      const dx = o.x - 44, dy = o.y - this.y;
+      if (o.type === 'gem' && Math.abs(dx) < 14 && Math.abs(dy) < 10) { o.done = true; addScore(1, o.x, o.y - 8, '+1'); sfx('good'); }
+      if (o.type === 'rock' && this.hurt <= 0 && Math.abs(dx) < o.s / 2 + 10 && Math.abs(dy) < o.s / 2 + 6) { o.done = true; this.hurt = 1; addScore(-1, o.x, o.y - 8, '岩盤 -1', C.redL); sfx('bad'); }
+    }
+    this.obs = this.obs.filter(o => o.x > -20 && !(o.done && o.type === 'gem'));
+  },
+  draw() {
+    drawSky(); drawSkyline(70); R(0, 70, W, 6, C.snow);
+    const bands = ['#6b4a2b', '#7a5533', '#5e3f24', '#4a3320'];
+    for (let i = 0; i < 4; i++) R(0, 76 + i * 61, W, 61, bands[i]);
+    for (let i = 0; i < 40; i++) { const x = ((i * 37 - this.el * 40) % W + W) % W, y = 80 + (i * 53) % 220; R(x, y, 2, 1, '#8a6a45'); }
+    for (const t of this.trail) { R(t.x - 6, t.y - 8, 7, 16, C.gray); R(t.x - 6, t.y - 8, 7, 1, C.grayL); R(t.x - 6, t.y + 7, 7, 1, C.grayD); R(t.x - 1, t.y - 8, 1, 16, C.grayD); }
+    for (const o of this.obs) {
+      if (o.type === 'rock') { const s = o.s; brick(o.x - s / 2, o.y - s / 2, s, s, 'gray', false); R(o.x - s / 2 + 2, o.y - 1, s - 4, 1, C.grayD); }
+      else { R(o.x - 3, o.y - 6, 6, 2, o.k); R(o.x - 5, o.y - 4, 10, 4, o.k); R(o.x - 3, o.y, 6, 3, o.k); R(o.x - 1, o.y + 3, 2, 2, o.k); R(o.x - 3, o.y - 4, 2, 2, '#fff'); R(o.x + 2, o.y - 1, 2, 1, 'rgba(0,0,0,.35)'); }
+    }
+    if (!(this.hurt > 0 && Math.sin(T * 30) > 0)) drawTBM(22, this.y);
+    if (score === 0 && this.el < 3) { ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = C.white; ctx.fillText('按住＝往上', 110, 66); }
+  }
+};
+
+/* ================= 遊戲 7：接通聖誕電路（系統及機電） ================= */
+const Circuit = {
+  id: 'circuit', name: '接通聖誕電路', icon: '⚡', target: 12,
+  howto: '點一下電線方塊就會轉 90 度，\n把左邊變電站的電，\n一路接到右邊的聖誕樹！\n每接通一次 +3 分。',
+  cols: 4, rows: 5, ts: 34, x0: 22, y0: 92,
+  init() { this.newPuzzle(); },
+  rot(m) { return ((m << 1) | (m >> 3)) & 15; },
+  newPuzzle() {
+    const { cols, rows } = this, g = [];
+    for (let r = 0; r < rows; r++) { g.push([]); for (let c = 0; c < cols; c++) g[r].push(Math.random() < 0.5 ? 5 : 3); }
+    let r = (Math.random() * rows) | 0, c = 0, from = 8; this.src = r; const vis = new Set();
+    for (;;) {
+      vis.add(r + ',' + c); const opts = [];
+      if (r > 0 && !vis.has((r - 1) + ',' + c)) opts.push(1);
+      if (r < rows - 1 && !vis.has((r + 1) + ',' + c)) opts.push(4);
+      const to = (opts.length && Math.random() < 0.45) ? opts[(Math.random() * opts.length) | 0] : 2;
+      g[r][c] = from | to;
+      if (to === 2) { if (c === cols - 1) { this.dst = r; break; } c++; from = 8; }
+      else if (to === 1) { r--; from = 4; } else { r++; from = 1; }
+    }
+    this.g = g; this.sol = g.map(row => row.slice()); this.win = 0;
+    for (let tries = 0; tries < 20; tries++) {
+      for (let rr = 0; rr < rows; rr++) for (let cc = 0; cc < cols; cc++) { const n = (Math.random() * 4) | 0; for (let k = 0; k < n; k++) g[rr][cc] = this.rot(g[rr][cc]); }
+      this.calc(); if (!this.ok) break;
+    }
+  },
+  calc() {
+    const P = new Set(), q = []; this.ok = false;
+    if (this.g[this.src][0] & 8) { q.push([this.src, 0]); P.add(this.src + ',0'); }
+    while (q.length) {
+      const [r, c] = q.shift(), m = this.g[r][c];
+      if (c === this.cols - 1 && (m & 2) && r === this.dst) this.ok = true;
+      for (const [d, rr, cc, opp] of [[1, r - 1, c, 4], [2, r, c + 1, 8], [4, r + 1, c, 1], [8, r, c - 1, 2]]) {
+        if (!(m & d) || rr < 0 || cc < 0 || rr >= this.rows || cc >= this.cols) continue;
+        const k = rr + ',' + cc; if (P.has(k)) continue;
+        if (this.g[rr][cc] & opp) { P.add(k); q.push([rr, cc]); }
+      }
+    }
+    this.P = P;
+  },
+  down(x, y) {
+    if (this.win > 0) return;
+    const c = Math.floor((x - this.x0) / this.ts), r = Math.floor((y - this.y0) / this.ts);
+    if (c < 0 || r < 0 || c >= this.cols || r >= this.rows) return;
+    this.g[r][c] = this.rot(this.g[r][c]); sfx('tick'); this.calc();
+    if (this.ok) { this.win = 1.0; addScore(3, 150, this.y0 + this.dst * this.ts, '通電 +3'); sfx('great'); }
+  },
+  update(dt) { if (this.win > 0) { this.win -= dt; if (this.win <= 0) this.newPuzzle(); } },
+  draw() {
+    drawSky(); drawSkyline(290); R(0, 290, W, 30, C.snow);
+    const { x0, y0, ts } = this;
+    R(x0 - 4, y0 - 4, this.cols * ts + 8, this.rows * ts + 8, '#0a1424');
+    for (let r = 0; r < this.rows; r++) for (let c = 0; c < this.cols; c++) {
+      const x = x0 + c * ts, y = y0 + r * ts, m = this.g[r][c], on = this.P.has(r + ',' + c);
+      const col = on ? C.gold : '#6b7a90', cx = x + ts / 2, cy = y + ts / 2;
+      R(x + 1, y + 1, ts - 2, ts - 2, '#1b2b48'); R(x + 1, y + 1, ts - 2, 1, '#2c4370');
+      if (m & 1) R(cx - 2, y + 1, 4, ts / 2, col);
+      if (m & 4) R(cx - 2, cy, 4, ts / 2 - 1, col);
+      if (m & 2) R(cx, cy - 2, ts / 2 - 1, 4, col);
+      if (m & 8) R(x + 1, cy - 2, ts / 2, 4, col);
+      R(cx - 3, cy - 3, 6, 6, col); if (on) R(cx - 1, cy - 1, 2, 2, C.goldL);
+    }
+    const sy = y0 + this.src * ts + ts / 2; // 變電站
+    R(1, sy - 11, 17, 22, '#3a4f73'); R(1, sy - 11, 17, 2, C.grayL);
+    R(9, sy - 8, 4, 6, C.gold); R(6, sy - 2, 5, 2, C.gold); R(7, sy, 3, 6, C.gold); R(18, sy - 2, 4, 4, C.gold);
+    const ty = y0 + this.dst * ts + ts / 2, lit = this.win > 0; // 聖誕樹
+    R(W - 23, ty - 2, 4, 4, lit ? C.gold : '#6b7a90');
+    for (let i = 0; i < 22; i++) { const w = 1 + i * 0.75; R(170 - w / 2, ty - 12 + i, w, 1, lit ? (i % 5 === 0 && Math.sin(T * 12 + i) > 0 ? C.goldL : C.green) : '#1e5a32'); }
+    R(168, ty + 10, 4, 4, C.brown);
+    if (lit) starShape(170, ty - 15, 1); else R(169, ty - 16, 2, 3, '#555');
+    ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = C.white;
+    ctx.fillText('點方塊旋轉，把電接到聖誕樹', 90, y0 - 12);
+  }
+};
+
+/* ================= 遊戲 8：品管工程師找瑕疵（營建監造） ================= */
+const Inspect = {
+  id: 'inspect', name: '品管工程師找瑕疵', icon: '🔍', target: 15,
+  howto: '空拍機正在巡檢橋梁！\n看到裂縫、生鏽、漏水、鬆脫螺栓，\n快點一下修好它 +1。\n小心！聖誕裝飾不是瑕疵，點錯 -1。',
+  init() { this.items = []; this.spawn = 0.4; this.el = 0; this.off = 0; },
+  down(x, y) {
+    let best = null, bd = 18;
+    for (const it of this.items) { if (it.fixed) continue; const d = Math.hypot(it.x - x, it.y - y); if (d < bd) { bd = d; best = it; } }
+    if (!best) return;
+    best.fixed = true;
+    if (best.type === 'deco') { best.bad = true; addScore(-1, best.x, best.y - 10, '是裝飾啦 -1', C.redL); sfx('bad'); }
+    else { addScore(1, best.x, best.y - 10, '修復 +1'); sfx('good'); }
+  },
+  update(dt) {
+    this.el += dt; const sp = 28 + this.el * 1.3; this.off += sp * dt;
+    this.spawn -= dt;
+    if (this.spawn <= 0) {
+      this.spawn = Math.max(0.35, 0.7 - this.el * 0.01);
+      const types = ['crack', 'rust', 'leak', 'bolt', 'deco'];
+      this.items.push({ x: W + 8, y: 132 + Math.random() * 92, type: types[(Math.random() * types.length) | 0], fixed: false, ft: 0, k: Math.random() < 0.5 });
+    }
+    for (const it of this.items) { it.x -= sp * dt; if (it.fixed) it.ft += dt; }
+    this.items = this.items.filter(it => it.x > -12 && it.ft < 0.6);
+  },
+  draw() {
+    drawSky(); drawSkyline(300); R(0, 300, W, 20, '#0e3a66');
+    for (let x = -(this.off % 60); x < W; x += 60) R(x + 20, 236, 14, 64, '#6d7884');   // 橋墩
+    R(0, 118, W, 118, '#8f9aa6'); R(0, 118, W, 3, C.grayL); R(0, 233, W, 3, C.grayD); // 箱型梁
+    for (let x = -(this.off % 40); x < W; x += 40) R(x, 118, 1, 118, '#7a8591');
+    R(0, 110, W, 8, '#6d7884'); for (let x = -(this.off % 10); x < W; x += 10) R(x, 103, 2, 7, C.grayD);
+    for (const it of this.items) {
+      const x = 0, y = 0; ctx.save(); ctx.translate(Math.round(it.x), Math.round(it.y)); ctx.scale(1.5, 1.5);
+      if (it.fixed) {
+        if (it.bad) { for (let i = -4; i <= 4; i += 2) { R(x + i, y + i, 2, 2, C.red); R(x + i, y - i, 2, 2, C.red); } }
+        else { [[-4, 0], [-2, 2], [0, 0], [2, -2], [4, -4]].forEach(([a, b]) => R(x + a, y + b, 2, 2, C.greenL)); }
+        ctx.restore(); continue;
+      }
+      if (it.type === 'crack') [[-5, -5], [-3, -3], [-3, -1], [-1, 0], [1, 1], [1, 3], [3, 4], [4, 6], [-6, -7]].forEach(([a, b]) => R(x + a, y + b, 2, 2, '#2b2b2b'));
+      else if (it.type === 'rust') { R(x - 4, y - 3, 8, 6, '#b5541c'); R(x - 2, y - 4, 5, 1, '#d9782d'); R(x - 5, y - 1, 2, 3, '#8a3a10'); R(x + 1, y + 3, 3, 2, '#8a3a10'); }
+      else if (it.type === 'leak') { R(x - 3, y - 4, 6, 2, '#2f6fb8'); R(x - 1, y - 2, 2, 4, '#4a90d9'); R(x - 1, y + 2 + ((T * 20) % 8), 2, 2, '#6fb0ff'); }
+      else if (it.type === 'bolt') { R(x - 3, y - 3, 6, 6, '#555'); R(x - 2, y - 2, 4, 4, '#999'); R(x + 4, y - 9, 2, 5, C.red); R(x + 4, y - 3, 2, 2, C.red); }
+      else if (it.k) { R(x - 1, y - 7, 2, 2, C.goldD); R(x - 3, y - 5, 6, 7, C.red); R(x - 2, y - 4, 2, 2, '#fff'); }
+      else { R(x - 4, y - 4, 8, 8, C.green); R(x - 2, y - 2, 4, 4, '#8f9aa6'); R(x - 1, y + 3, 2, 3, C.red); R(x - 3, y - 4, 1, 1, C.redL); R(x + 2, y + 1, 1, 1, C.redL); }
+      ctx.restore();
+    }
+    const dx = 90 + Math.sin(T * 1.3) * 50, dy = 74 + Math.sin(T * 2.1) * 5; // 空拍機
+    ctx.fillStyle = 'rgba(255,255,200,.10)'; ctx.beginPath(); ctx.moveTo(dx, dy + 4); ctx.lineTo(dx - 22, 232); ctx.lineTo(dx + 22, 232); ctx.fill();
+    R(dx - 8, dy, 16, 3, '#333'); R(dx - 11, dy - 2, 7, 1, C.grayL); R(dx + 4, dy - 2, 7, 1, C.grayL); R(dx - 2, dy + 3, 4, 3, '#222'); R(dx - 1, dy + 4, 2, 1, C.red);
+  }
+};
+
+const GAMES = [Bridge, Catch, Light, Stack, Metro, Tunnel, Circuit, Inspect];
 
 /* ================= 流程控制 ================= */
 let G = null, score = 0, tLeft = GAME_SECONDS, running = false, scene = 'title';
@@ -485,7 +763,7 @@ cv.addEventListener('pointermove', e => { if (!running) return; const p = toLoca
 document.addEventListener('contextmenu', e => { if (scene === 'game') e.preventDefault(); });
 
 function serial() { const ch = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 4; i++) s += ch[(Math.random() * ch.length) | 0]; return s; }
-function pickVerse(gid) { const pool = [...GAME_VERSES[gid], ...THEME_VERSES]; return pool[(Math.random() * pool.length) | 0]; }
+function pickVerse(gid) { const pool = GAME_VERSES[gid]; return pool[(Math.random() * pool.length) | 0]; }
 function fmtTime(ts) { const d = new Date(ts); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; }
 
 // 開場：抽籤動畫
@@ -500,6 +778,7 @@ function initTitle() {
 
 $('btnStart').onclick = () => {
   try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch { }
+  loadVoice();
   const verse = pickVerse(G.id);
   save({ game: G.id, score: null, verse, ts: Date.now(), serial: serial(), msg: '', claimed: null });
   show('game'); G.init(); score = 0; tLeft = GAME_SECONDS;
@@ -514,8 +793,57 @@ $('btnStart').onclick = () => {
 
 function endGame() {
   running = false; pressed = false; $('hud').classList.remove('on');
-  const rec = load() || {}; rec.score = score; save(rec); sfx('jingle');
-  setTimeout(() => renderResult(rec), 400);
+  const rec = load() || {}; rec.score = score; save(rec);
+  startFireworks();
+  setTimeout(() => { $('fw').classList.remove('on'); renderResult(rec); }, 3000);
+}
+
+/* ================= 結束煙火（3 秒）＋祝福語音 ================= */
+let VOICE = null, FW = [], FP = [], fwSpawn = 0;
+function loadVoice() {
+  if (!AC || VOICE) return;
+  fetch('voice_merry.mp3').then(r => r.arrayBuffer()).then(b => AC.decodeAudioData(b)).then(buf => { VOICE = buf; }).catch(() => { });
+}
+function playVoice() {
+  if (AC && VOICE) {
+    const src = AC.createBufferSource(), g = AC.createGain(); g.gain.value = 1.0;
+    src.buffer = VOICE; src.connect(g); g.connect(AC.destination); src.start(AC.currentTime + 0.15); return;
+  }
+  try { // 備援：瀏覽器內建語音
+    const u = new SpeechSynthesisUtterance('聖誕節快樂，上帝祝福你'); u.lang = 'zh-TW'; u.rate = 1;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  } catch { }
+}
+function boom() {
+  if (!AC) return;
+  const len = AC.sampleRate * 0.35, buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+  const s = AC.createBufferSource(), g = AC.createGain(); g.gain.value = 0.12; s.buffer = buf; s.connect(g); g.connect(AC.destination); s.start();
+}
+const FW_COLS = [C.gold, C.goldL, C.red, C.redL, C.greenL, C.white, C.blueL, '#ff9ff3'];
+function launch(x) { FW.push({ x: x ?? 20 + Math.random() * 140, y: H - 30, vy: -195 - Math.random() * 40, col: FW_COLS[(Math.random() * FW_COLS.length) | 0] }); }
+function startFireworks() {
+  scene = 'fireworks'; FW = []; FP = []; fwSpawn = 0;
+  [40, 90, 140].forEach((x, i) => setTimeout(() => launch(x), i * 150));
+  $('fw').classList.add('on'); playVoice();
+}
+function drawFireworks(dt) {
+  drawSky(false); drawSkyline(270); R(0, 290, W, 30, C.snow);
+  fwSpawn -= dt; if (fwSpawn <= 0) { fwSpawn = 0.22; launch(); }
+  for (const r of FW) {
+    r.vy += 120 * dt; r.y += r.vy * dt; R(r.x, r.y, 2, 3, C.goldL); R(r.x, r.y + 3, 1, 3, C.goldD);
+    if (r.vy > -25) {
+      r.dead = true; boom();
+      const n = 26 + ((Math.random() * 10) | 0), c2 = FW_COLS[(Math.random() * FW_COLS.length) | 0];
+      for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, sp = 40 + Math.random() * 35; FP.push({ x: r.x, y: r.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.9 + Math.random() * 0.6, col: i % 3 ? r.col : c2 }); }
+    }
+  }
+  FW = FW.filter(r => !r.dead);
+  for (const p of FP) {
+    p.vy += 40 * dt; p.vx *= 0.985; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+    if (p.life > 0 && (p.life > 0.35 || Math.sin(T * 40 + p.x) > 0)) R(p.x, p.y, 2, 2, p.col);
+  }
+  FP = FP.filter(p => p.life > 0);
 }
 
 function renderResult(rec) {
@@ -632,7 +960,8 @@ function loop(now) {
   }
   ctx.setTransform(1, 0, 0, 1, 0, 0); R(0, 0, W, OFF + 2, '#06101f');
   ctx.setTransform(1, 0, 0, 1, 0, OFF);
-  if (scene === 'game' && G) G.draw();
+  if (scene === 'fireworks') drawFireworks(dt);
+  else if (scene === 'game' && G) G.draw();
   else { drawSky(); drawSkyline(270); R(0, 290, W, 30, C.snow); drawTrain(20 + ((T * 25) % (W + 30)) - 30, 280); }
   drawPops(dt); ctx.setTransform(1, 0, 0, 1, 0, 0); drawSnow();
   requestAnimationFrame(loop);
