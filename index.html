@@ -81,7 +81,18 @@ textarea{width:100%;font:inherit;font-size:17px;padding:10px;border:3px solid #0
       <p id="howto"></p>
     </div>
     <button class="px green" id="btnStart" disabled>開始挑戰！</button>
-    <div class="note">每支手機限玩 1 次・玩完可得「經文祝福卡」<br>出示完成畫面，可向工作人員領拐杖糖 🍬</div>
+    <div class="note">每支手機限玩 1 次（12/21、12/23 歸零再開放）<br>玩完可得「經文祝福卡」・出示完成畫面，可向工作人員領拐杖糖 🍬</div>
+  </section>
+
+  <!-- 未開放／已結束 -->
+  <section class="screen dim" id="closed">
+    <h1>★ 聖誕的終極寶藏 ★</h1>
+    <div class="box" style="margin-top:24px">
+      <h2 id="cTitle">活動已結束</h2>
+      <p id="cMsg"></p>
+    </div>
+    <button class="px green" id="btnMyCard" style="display:none">看我的經文祝福卡</button>
+    <div class="note">台灣世曦飛揚社 2026 聖誕報佳音</div>
   </section>
 
   <!-- 結果與經文卡 -->
@@ -147,7 +158,8 @@ const store = {
 };
 if (/[?&]reset=ceci/.test(location.search)) {
   store.del(KEY);
-  history.replaceState(null, '', location.pathname + (/[?&]fw=1/.test(location.search) ? '?fw=1' : ''));
+  const q = new URLSearchParams(location.search); q.delete('reset');
+  history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : ''));
 }
 
 /* 經文（和合本）：每款 7 則，對應「聖誕的終極寶藏」、12/22「神就是愛」、12/24「發現聖誕節裡的寶物」 */
@@ -744,8 +756,21 @@ const GAMES = [Bridge, Catch, Light, Stack, Metro, Tunnel, Circuit, Inspect];
 let G = null, score = 0, tLeft = GAME_SECONDS, running = false, scene = 'title';
 function addScore(n, x, y, txt, col) { score = Math.max(0, score + n); $('hScore').textContent = score; pop(x, y, txt || (n > 0 ? '+' + n : '' + n), col); }
 function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); scene = id; }
-function load() { try { return JSON.parse(store.get(KEY)); } catch { return null; } }
-function save(rec) { store.set(KEY, JSON.stringify(rec)); }
+/* ===== 開放時段與歸零（依手機的台灣時間）=====
+   12/15–12/20 開放測試｜12/21 00:00 歸零（第一場報佳音 12/21–12/22）
+   12/23 00:00 歸零（第二場報佳音 12/23–12/26）｜12/27 00:00 關閉
+   每一段時間每支手機可玩 1 次；掃「再來一把」重設碼可再玩。
+   預覽用：網址加 ?d=1221 可模擬 12/21 */
+const SIM = (location.search.match(/[?&]d=(\d{4})/) || [])[1];
+function nowTime() { return SIM ? new Date(2026, +SIM.slice(0, 2) - 1, +SIM.slice(2), 12, 10).getTime() : Date.now(); }
+function period() {
+  const t = nowTime(), D = (m, d) => new Date(2026, m - 1, d).getTime();
+  if (t < D(12, 15)) return 'before'; if (t < D(12, 21)) return 'test';
+  if (t < D(12, 23)) return 'p1'; if (t < D(12, 27)) return 'p2'; return 'closed';
+}
+function loadRaw() { try { return JSON.parse(store.get(KEY)); } catch { return null; } }
+function load() { const r = loadRaw(); return r && r.period === period() ? r : null; }
+function save(rec) { rec.period = rec.period || period(); store.set(KEY, JSON.stringify(rec)); }
 function fit() {
   const a = app.getBoundingClientRect();
   CH = Math.max(H, Math.min(420, Math.round(W * a.height / a.width))); OFF = CH - H;
@@ -780,7 +805,7 @@ $('btnStart').onclick = () => {
   try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch { }
   loadVoice();
   const verse = pickVerse(G.id);
-  save({ game: G.id, score: null, verse, ts: Date.now(), serial: serial(), msg: '', claimed: null });
+  save({ game: G.id, score: null, verse, ts: nowTime(), serial: serial(), msg: '', claimed: null });
   show('game'); G.init(); score = 0; tLeft = GAME_SECONDS;
   $('hName').textContent = G.icon + ' ' + G.name; $('hScore').textContent = 0; $('hTime').textContent = GAME_SECONDS; $('hud').classList.add('on');
   $('cHow').textContent = G.howto; $('count').classList.add('on');
@@ -793,7 +818,7 @@ $('btnStart').onclick = () => {
 
 function endGame() {
   running = false; pressed = false; $('hud').classList.remove('on');
-  const rec = load() || {}; rec.score = score; save(rec);
+  const rec = loadRaw() || {}; rec.score = score; save(rec);
   startFireworks();
   setTimeout(() => { $('fw').classList.remove('on'); renderResult(rec); }, 3000);
 }
@@ -861,11 +886,11 @@ function renderResult(rec) {
   show('result');
 }
 
-$('btnSave').onclick = () => { const rec = load(); rec.msg = $('msg').value.trim(); save(rec); $('savedTip').textContent = '✓ 已存在你的手機（' + fmtTime(Date.now()) + '）'; };
+$('btnSave').onclick = () => { const rec = load() || loadRaw(); rec.msg = $('msg').value.trim(); save(rec); $('savedTip').textContent = '✓ 已存在你的手機（' + fmtTime(Date.now()) + '）'; };
 $('msg').addEventListener('input', () => { $('savedTip').textContent = ''; });
 
 $('btnStaff').onclick = () => {
-  const rec = load(); $('sSerial').textContent = '#' + rec.serial;
+  const rec = load() || loadRaw(); $('sSerial').textContent = '#' + rec.serial;
   const g = GAMES.find(x => x.id === rec.game);
   $('sInfo').textContent = `${g.icon} ${g.name}・${fmtTime(rec.ts)} 完成`;
   if (rec.claimed) { $('btnClaim').style.display = 'none'; $('claimedBox').style.display = 'block'; $('claimedTxt').textContent = '🍬 已於 ' + fmtTime(rec.claimed) + ' 領取'; }
@@ -874,7 +899,7 @@ $('btnStaff').onclick = () => {
 };
 $('btnClaim').onclick = () => {
   if (!confirm('工作人員確認：已發放拐杖糖？\n（確認後此手機會標記為已領取）')) return;
-  const rec = load(); rec.claimed = Date.now(); save(rec); $('btnStaff').onclick();
+  const rec = load() || loadRaw(); rec.claimed = Date.now(); save(rec); $('btnStaff').onclick();
 };
 $('btnBack1').onclick = $('btnBack2').onclick = () => show('result');
 
@@ -940,7 +965,7 @@ function shareText(rec) {
   return `🎄 我在世曦聖誕報佳音玩了「${g.name}」${rec.score !== null ? '，得分 ' + rec.score : ''}！\n抽到的祝福經文：\n「${rec.verse[0]}」（${rec.verse[1]}）` + (rec.msg ? `\n我的新年祝福：${rec.msg}` : '') + `\n\n🎵 12/21、12/23 中午 12:00 一樓大廳報佳音，一起來！`;
 }
 $('btnCard').onclick = async () => {
-  const rec = load(); const k = makeCard(rec);
+  const rec = load() || loadRaw(); const k = makeCard(rec);
   const blob = await new Promise(r => k.toBlob(r, 'image/png'));
   const file = new File([blob], '世曦聖誕祝福卡.png', { type: 'image/png' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -948,7 +973,7 @@ $('btnCard').onclick = async () => {
   }
   const url = k.toDataURL('image/png'); $('cardImg').src = url; $('dlLink').href = url; show('imgview');
 };
-$('btnLine').onclick = () => { const rec = load(); location.href = 'https://line.me/R/share?text=' + encodeURIComponent(shareText(rec)); };
+$('btnLine').onclick = () => { const rec = load() || loadRaw(); location.href = 'https://line.me/R/share?text=' + encodeURIComponent(shareText(rec)); };
 
 /* ================= 主迴圈 ================= */
 let last = performance.now();
@@ -969,8 +994,19 @@ function loop(now) {
 requestAnimationFrame(loop);
 
 // 啟動：玩過就直接顯示祝福卡
-const prev = load();
-if (prev) renderResult(prev); else initTitle();
+const PER = period();
+if (PER === 'before' || PER === 'closed') {
+  $('cTitle').textContent = PER === 'before' ? '敬請期待' : '活動已結束';
+  $('cMsg').textContent = PER === 'before'
+    ? '聖誕小遊戲將於 12/15（二）開放，\n報佳音：12/21（一）、12/23（三）\n中午 12:00 一樓大廳，等你來！'
+    : '聖誕小遊戲已於 12/26 午夜關閉，\n謝謝你的參與！\n願神的愛與平安，伴你迎接新的一年。';
+  const old = loadRaw();
+  if (old && old.verse) { $('btnMyCard').style.display = 'block'; $('btnMyCard').onclick = () => { $('btnStaff').style.display = 'none'; renderResult(old); }; }
+  show('closed');
+} else {
+  const prev = load();
+  if (prev) renderResult(prev); else initTitle();
+}
 </script>
 </body>
 </html>
