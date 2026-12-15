@@ -109,12 +109,12 @@ textarea{width:100%;font:inherit;font-size:17px;padding:10px;border:3px solid #0
       <h2>✍ 寫下你的新年祝福或願望</h2>
       <textarea id="msg" maxlength="60" placeholder="例如：願家人平安健康、新的一年工程順利！"></textarea>
       <div class="saved" id="savedTip"></div>
-      <button class="px blue" id="btnSave">💾 存在我的手機</button>
+      <button class="px blue" id="btnSave">📷 存到手機相簿</button>
     </div>
     <button class="px gold" id="btnStaff">🍬 給工作人員看，領拐杖糖</button>
     <button class="px" id="btnCard">🖼 產生祝福卡圖片（存圖／分享）</button>
     <button class="px line" id="btnLine">💬 分享到 LINE</button>
-    <div class="note">祝福與願望只存在你的手機，不會上傳。<br>經文：和合本</div>
+    <div class="note">祝福與願望會寫在祝福卡圖片上，只存在你的手機，不會上傳。<br>經文：和合本</div>
   </section>
 
   <!-- 工作人員確認 -->
@@ -131,7 +131,7 @@ textarea{width:100%;font:inherit;font-size:17px;padding:10px;border:3px solid #0
 
   <!-- 祝福卡圖片 -->
   <section class="screen dim" id="imgview">
-    <div class="sub">長按圖片即可「儲存」或「分享」</div>
+    <div class="sub" id="ivTip">長按圖片即可「儲存」或「分享」</div>
     <img id="cardImg" alt="聖誕祝福卡">
     <a id="dlLink" download="世曦聖誕祝福卡.png" style="width:100%"><button class="px green">⬇ 下載圖片</button></a>
     <button class="px blue" id="btnBack2">← 回到祝福卡</button>
@@ -886,7 +886,20 @@ function renderResult(rec) {
   show('result');
 }
 
-$('btnSave').onclick = () => { const rec = load() || loadRaw(); rec.msg = $('msg').value.trim(); save(rec); $('savedTip').textContent = '✓ 已存在你的手機（' + fmtTime(Date.now()) + '）'; };
+$('btnSave').onclick = async () => {
+  const rec = load() || loadRaw(); rec.msg = $('msg').value.trim(); save(rec);
+  const k = makeCard(rec);
+  const blob = await new Promise(r => k.toBlob(r, 'image/png'));
+  const file = new File([blob], '世曦聖誕祝福卡.png', { type: 'image/png' });
+  // 只帶圖片檔：iPhone 分享選單會出現「儲存影像」，Android 可選「儲存到相簿／下載」
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); $('savedTip').textContent = '✓ 祝福卡圖片已產生（' + fmtTime(Date.now()) + '），請在選單中選「儲存影像」'; return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const url = k.toDataURL('image/png'); $('cardImg').src = url; $('dlLink').href = url;
+  $('ivTip').innerHTML = '請<b>長按圖片</b>，選「加入照片／儲存影像」<br>即可存到手機相簿';
+  show('imgview');
+};
 $('msg').addEventListener('input', () => { $('savedTip').textContent = ''; });
 
 $('btnStaff').onclick = () => {
@@ -971,7 +984,7 @@ $('btnCard').onclick = async () => {
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     try { await navigator.share({ files: [file], text: shareText(rec) }); return; } catch (e) { if (e.name === 'AbortError') return; }
   }
-  const url = k.toDataURL('image/png'); $('cardImg').src = url; $('dlLink').href = url; show('imgview');
+  const url = k.toDataURL('image/png'); $('cardImg').src = url; $('dlLink').href = url; $('ivTip').textContent = '長按圖片即可「儲存」或「分享」'; show('imgview');
 };
 $('btnLine').onclick = () => { const rec = load() || loadRaw(); location.href = 'https://line.me/R/share?text=' + encodeURIComponent(shareText(rec)); };
 
