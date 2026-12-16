@@ -38,6 +38,8 @@ button.px.blue{background:#2b6cb0;box-shadow:inset -4px -4px 0 #173f6b,inset 4px
 button.px.line{background:#06c755;box-shadow:inset -4px -4px 0 #03823a,inset 4px 4px 0 #6ff0a5,0 0 0 4px #000}
 button.px:disabled{opacity:.5}
 .note{font-size:13px;opacity:.8;text-align:center;margin-top:8px;line-height:1.5}
+.candyline{font-size:15px;text-align:center;margin-top:10px;color:#ffd45a;font-weight:bold;display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap}
+.candyline .cane{width:16px;height:32px;vertical-align:middle}
 #hud{position:absolute;left:0;right:0;top:0;display:none;justify-content:space-between;align-items:center;
   padding:10px 14px;font-size:18px;font-weight:bold;pointer-events:none;text-shadow:2px 2px 0 #000;z-index:5}
 #hud.on{display:flex}
@@ -57,7 +59,7 @@ button.px:disabled{opacity:.5}
 .stars{font-size:30px;color:var(--gold);text-align:center;letter-spacing:4px;text-shadow:2px 2px 0 #000}
 .verse{font-size:21px;line-height:1.75;color:#fff}
 .ref{text-align:right;color:var(--gold);font-size:16px;margin-top:6px}
-textarea{width:100%;font:inherit;font-size:17px;padding:10px;border:3px solid #000;background:#fff8e7;color:#222;resize:none;height:84px;-webkit-user-select:text;user-select:text}
+textarea{width:100%;font:inherit;font-size:17px;padding:10px;border:3px solid #000;background:#fff8e7;color:#222;resize:none;height:156px;-webkit-user-select:text;user-select:text}
 .saved{color:#6fdc8c;font-size:14px;min-height:18px;margin-top:4px}
 #staff .big{font-size:110px;line-height:1;color:#6fdc8c;text-shadow:6px 6px 0 #000;margin-top:14px}
 #staff .serial{font-size:40px;color:var(--gold);letter-spacing:6px;margin:6px 0}
@@ -108,13 +110,10 @@ textarea{width:100%;font:inherit;font-size:17px;padding:10px;border:3px solid #0
     <div class="box">
       <h2>✍ 寫下你的新年祝福或願望</h2>
       <textarea id="msg" maxlength="60" placeholder="例如：願家人平安健康、新的一年工程順利！"></textarea>
-      <div class="saved" id="savedTip"></div>
-      <button class="px blue" id="btnSave">📷 存到手機相簿</button>
     </div>
-    <button class="px gold" id="btnStaff">🍬 給工作人員看，領拐杖糖</button>
-    <button class="px" id="btnCard">🖼 產生祝福卡圖片（存圖／分享）</button>
-    <button class="px line" id="btnLine">💬 分享到 LINE</button>
-    <div class="note">祝福與願望會寫在祝福卡圖片上，只存在你的手機，不會上傳。<br>經文：和合本</div>
+    <button class="px" id="btnCard">🖼 收下祝福／送出祈願</button>
+    <div class="note">祝福與願望會寫在祝福卡圖片上，只存在你的手機，不會上傳。</div>
+    <div class="candyline">🎅🏻🎁🎀🎊💖 給工作人員看，領拐杖糖 <svg class="cane" viewBox="0 0 24 48" aria-label="拐杖糖"><path d="M6 18 V12 A7 7 0 0 1 20 12 V44" fill="none" stroke="#7a1b2b" stroke-width="7" stroke-linecap="round"/><path d="M6 18 V12 A7 7 0 0 1 20 12 V44" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M6 18 V12 A7 7 0 0 1 20 12 V44" fill="none" stroke="#d62839" stroke-width="5" stroke-dasharray="3 3"/></svg></div>
   </section>
 
   <!-- 工作人員確認 -->
@@ -882,27 +881,16 @@ function renderResult(rec) {
     $('rStars').textContent = '★'.repeat(st) + '☆'.repeat(3 - st);
   }
   $('rVerse').textContent = '「' + rec.verse[0] + '」'; $('rRef').textContent = '—— ' + rec.verse[1];
-  $('msg').value = rec.msg || ''; $('savedTip').textContent = rec.msg ? '✓ 已存在你的手機' : '';
+  $('msg').value = rec.msg || '';
   show('result');
 }
 
-$('btnSave').onclick = async () => {
+// 祝福文字輸入即自動儲存（供「產生祝福卡圖片」帶入）
+$('msg').addEventListener('input', () => {
   const rec = load() || loadRaw(); rec.msg = $('msg').value.trim(); save(rec);
-  const k = makeCard(rec);
-  const blob = await new Promise(r => k.toBlob(r, 'image/png'));
-  const file = new File([blob], '世曦聖誕祝福卡.png', { type: 'image/png' });
-  // 只帶圖片檔：iPhone 分享選單會出現「儲存影像」，Android 可選「儲存到相簿／下載」
-  if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file] }); $('savedTip').textContent = '✓ 祝福卡圖片已產生（' + fmtTime(Date.now()) + '），請在選單中選「儲存影像」'; return; }
-    catch (e) { if (e.name === 'AbortError') return; }
-  }
-  const url = k.toDataURL('image/png'); $('cardImg').src = url; $('dlLink').href = url;
-  $('ivTip').innerHTML = '請<b>長按圖片</b>，選「加入照片／儲存影像」<br>即可存到手機相簿';
-  show('imgview');
-};
-$('msg').addEventListener('input', () => { $('savedTip').textContent = ''; });
+});
 
-$('btnStaff').onclick = () => {
+function openStaff() {
   const rec = load() || loadRaw(); $('sSerial').textContent = '#' + rec.serial;
   const g = GAMES.find(x => x.id === rec.game);
   $('sInfo').textContent = `${g.icon} ${g.name}・${fmtTime(rec.ts)} 完成`;
@@ -912,7 +900,7 @@ $('btnStaff').onclick = () => {
 };
 $('btnClaim').onclick = () => {
   if (!confirm('工作人員確認：已發放拐杖糖？\n（確認後此手機會標記為已領取）')) return;
-  const rec = load() || loadRaw(); rec.claimed = Date.now(); save(rec); $('btnStaff').onclick();
+  const rec = load() || loadRaw(); rec.claimed = Date.now(); save(rec); openStaff();
 };
 $('btnBack1').onclick = $('btnBack2').onclick = () => show('result');
 
@@ -977,16 +965,30 @@ function shareText(rec) {
   const g = GAMES.find(x => x.id === rec.game);
   return `🎄 我在世曦聖誕報佳音玩了「${g.name}」${rec.score !== null ? '，得分 ' + rec.score : ''}！\n抽到的祝福經文：\n「${rec.verse[0]}」（${rec.verse[1]}）` + (rec.msg ? `\n我的新年祝福：${rec.msg}` : '') + `\n\n🎵 12/21、12/23 中午 12:00 一樓大廳報佳音，一起來！`;
 }
+// 收下祝福／送出祈願：產生祝福卡圖片並直接存檔
+// iPhone/iPad：網頁無法直接寫入相簿，改開分享選單（只帶圖檔）→ 點「儲存影像」即存入相簿
+// Android／桌機：直接下載 PNG（Android 存到「下載」並出現在相簿；桌機存到下載資料夾）
 $('btnCard').onclick = async () => {
-  const rec = load() || loadRaw(); const k = makeCard(rec);
+  const rec = load() || loadRaw(); rec.msg = $('msg').value.trim(); save(rec);
+  const k = makeCard(rec);
   const blob = await new Promise(r => k.toBlob(r, 'image/png'));
-  const file = new File([blob], '世曦聖誕祝福卡.png', { type: 'image/png' });
-  if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file], text: shareText(rec) }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  const name = '世曦聖誕祝福卡.png';
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (isIOS) {
+    const file = new File([blob], name, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); return; }
+      catch (e) { if (e.name === 'AbortError') return; }
+    }
+    const url = k.toDataURL('image/png'); $('cardImg').src = url; $('dlLink').href = url;
+    $('ivTip').innerHTML = '請<b>長按圖片</b>，選「加入照片／儲存影像」<br>即可存到手機相簿'; show('imgview');
+    return;
   }
-  const url = k.toDataURL('image/png'); $('cardImg').src = url; $('dlLink').href = url; $('ivTip').textContent = '長按圖片即可「儲存」或「分享」'; show('imgview');
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
 };
-$('btnLine').onclick = () => { const rec = load() || loadRaw(); location.href = 'https://line.me/R/share?text=' + encodeURIComponent(shareText(rec)); };
 
 /* ================= 主迴圈 ================= */
 let last = performance.now();
@@ -1000,7 +1002,12 @@ function loop(now) {
   ctx.setTransform(1, 0, 0, 1, 0, OFF);
   if (scene === 'fireworks') drawFireworks(dt);
   else if (scene === 'game' && G) G.draw();
-  else { drawSky(); drawSkyline(270); R(0, 290, W, 30, C.snow); drawTrain(20 + ((T * 25) % (W + 30)) - 30, 280); }
+  else {
+    // 結果頁：雪地高度減半（整組天際線往下移 15px）
+    const dy = scene === 'result' ? 15 : 0;
+    drawSky(); ctx.translate(0, dy); drawSkyline(270); R(0, 290, W, 30, C.snow); drawTrain(20 + ((T * 25) % (W + 30)) - 30, 280);
+    ctx.setTransform(1, 0, 0, 1, 0, OFF);
+  }
   drawPops(dt); ctx.setTransform(1, 0, 0, 1, 0, 0); drawSnow();
   requestAnimationFrame(loop);
 }
@@ -1014,7 +1021,7 @@ if (PER === 'before' || PER === 'closed') {
     ? '聖誕小遊戲將於 12/15（二）開放，\n報佳音：12/21（一）、12/23（三）\n中午 12:00 一樓大廳，等你來！'
     : '聖誕小遊戲已於 12/26 午夜關閉，\n謝謝你的參與！\n願神的愛與平安，伴你迎接新的一年。';
   const old = loadRaw();
-  if (old && old.verse) { $('btnMyCard').style.display = 'block'; $('btnMyCard').onclick = () => { $('btnStaff').style.display = 'none'; renderResult(old); }; }
+  if (old && old.verse) { $('btnMyCard').style.display = 'block'; $('btnMyCard').onclick = () => { renderResult(old); }; }
   show('closed');
 } else {
   const prev = load();
