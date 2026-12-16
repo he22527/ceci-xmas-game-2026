@@ -38,6 +38,7 @@ button.px.blue{background:#2b6cb0;box-shadow:inset -4px -4px 0 #173f6b,inset 4px
 button.px.line{background:#06c755;box-shadow:inset -4px -4px 0 #03823a,inset 4px 4px 0 #6ff0a5,0 0 0 4px #000}
 button.px:disabled{opacity:.5}
 .note{font-size:13px;opacity:.8;text-align:center;margin-top:8px;line-height:1.5}
+.box .hint{font-size:13px;line-height:1.5;opacity:.85;margin:-2px 0 8px}
 .candyline{font-size:15px;text-align:center;margin-top:10px;color:#ffd45a;font-weight:bold;display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap}
 .candyline .cane{width:16px;height:32px;vertical-align:middle}
 #hud{position:absolute;left:0;right:0;top:0;display:none;justify-content:space-between;align-items:center;
@@ -103,12 +104,13 @@ textarea{width:100%;font:inherit;font-size:17px;padding:10px;border:3px solid #0
     <div class="score" id="rScore"></div>
     <div class="stars" id="rStars"></div>
     <div class="box">
-      <h2>✝ 給你的祝福經文</h2>
+      <h2>✝ 天父想對你說</h2>
       <div class="verse" id="rVerse"></div>
       <div class="ref" id="rRef"></div>
     </div>
     <div class="box">
-      <h2>✍ 寫下你的新年祝福或願望</h2>
+      <h2>✍ 你的新年祝福與願望</h2>
+      <div class="hint">寫下對自己或親友的祝福與祈願，讓美好的盼望在新的一年實現。</div>
       <textarea id="msg" maxlength="60" placeholder="例如：願家人平安健康、新的一年工程順利！"></textarea>
     </div>
     <button class="px" id="btnCard">🖼 收下祝福／送出祈願</button>
